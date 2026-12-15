@@ -19,6 +19,23 @@ export const GLOWS = [
   "radial-gradient(60% 55% at 85% 10%, #c4502a 0%, rgba(196,80,42,0) 70%), radial-gradient(70% 60% at 10% 100%, #7d2f14 0%, rgba(125,47,20,0) 70%), radial-gradient(45% 45% at 20% 25%, #b9481f 0%, rgba(185,72,31,0) 70%), #9a3c1b",
 ] as const;
 
+/** The warm light behind a framed page, like a furnace behind the work. */
+export function ForgeBackdrop() {
+  return (
+    <div aria-hidden className="fixed inset-0 -z-10 bg-[#e9a48a]">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(55% 45% at 0% 10%, #d85a30 0%, rgba(216,90,48,0) 70%), radial-gradient(50% 50% at 100% 30%, #a8421f 0%, rgba(168,66,31,0) 70%), radial-gradient(60% 50% at 30% 100%, #e18363 0%, rgba(225,131,99,0) 70%), radial-gradient(50% 45% at 100% 100%, #f5d5cb 0%, rgba(245,213,203,0) 70%)",
+        }}
+      />
+      <div className="stripes drift absolute inset-0 opacity-60" />
+      <div className="grain absolute inset-0" />
+    </div>
+  );
+}
+
 /** A rounded card of warm light with soft vertical stripes, like light through a furnace grille. */
 export function GlowCard({ glow = 0, className = "", children, style }: { glow?: number; className?: string; children?: ReactNode; style?: CSSProperties }) {
   return (
@@ -32,14 +49,19 @@ export function GlowCard({ glow = 0, className = "", children, style }: { glow?:
 
 /* ---------- The seal ---------- */
 
-/** A copper seal: the Passport's mark, drawn as an object. Turns once in a while. */
-export function Seal({ size = 220, date = "16 Dec 2026", spin = true, className = "" }: { size?: number; date?: string; spin?: boolean; className?: string }) {
+/** A copper seal: the Passport's mark, drawn as an object. Turns once in a while; loses its colour when the proof stops vouching. */
+export function Seal({ size = 220, date = "16 Dec 2026", spin = true, muted = false, className = "" }: { size?: number; date?: string; spin?: boolean; muted?: boolean; className?: string }) {
   const rim = `FORGE PROOF   ${date.toUpperCase()}   EVERY RELEASE EARNS ITS PROOF   `;
   const id = useId().replace(/:/g, "");
   return (
-    <div className={`relative ${className}`} style={{ width: size, height: size, perspective: 900 }} role="img" aria-label={`FORGE proof seal, ${date}`}>
+    <div
+      className={`relative transition-[filter,opacity] duration-700 ${className}`}
+      style={{ width: size, height: size, perspective: 900, filter: muted ? "grayscale(1)" : "none", opacity: muted ? 0.5 : 1 }}
+      role="img"
+      aria-label={muted ? `FORGE proof seal, ${date}, no longer current` : `FORGE proof seal, ${date}`}
+    >
       <div aria-hidden className="absolute inset-x-[12%] -bottom-[9%] h-[14%] rounded-[50%] bg-ink/35 blur-xl" />
-      <div className={`relative h-full w-full ${spin ? "coin" : ""}`} style={{ transformStyle: "preserve-3d" }}>
+      <div className={`relative h-full w-full ${spin && !muted ? "coin" : ""}`} style={{ transformStyle: "preserve-3d" }}>
         <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden className="drop-shadow-[0_18px_24px_rgba(120,45,18,0.35)]">
           <defs>
             <radialGradient id={`${id}-seal-metal`} cx="34%" cy="28%" r="80%">

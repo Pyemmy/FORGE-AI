@@ -9,6 +9,7 @@ import { Workflow } from "@/components/landing/Workflow";
 import { LivingLine } from "@/components/landing/LivingLine";
 import { PassportShowcase, Trust } from "@/components/landing/Showcase";
 import { Faq } from "@/components/landing/Faq";
+import { ForgeBackdrop } from "@/components/landing/pieces";
 
 export const metadata: Metadata = {
   title: { absolute: "FORGE AI: proof that the app you built keeps your client's rules" },
@@ -19,18 +20,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <div className="relative min-h-dvh">
-      {/* The forge glow: warm light around the page, like a furnace behind the work. */}
-      <div aria-hidden className="fixed inset-0 -z-10 bg-[#e9a48a]">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(55% 45% at 0% 10%, #d85a30 0%, rgba(216,90,48,0) 70%), radial-gradient(50% 50% at 100% 30%, #a8421f 0%, rgba(168,66,31,0) 70%), radial-gradient(60% 50% at 30% 100%, #e18363 0%, rgba(225,131,99,0) 70%), radial-gradient(50% 45% at 100% 100%, #f5d5cb 0%, rgba(245,213,203,0) 70%)",
-          }}
-        />
-        <div className="stripes drift absolute inset-0 opacity-60" />
-        <div className="grain absolute inset-0" />
-      </div>
+      <ForgeBackdrop />
 
       <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-sheet focus:px-4 focus:py-2">
         Skip to content
