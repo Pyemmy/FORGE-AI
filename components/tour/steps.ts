@@ -35,8 +35,8 @@ export const STEPS: Step[] = [
   },
   {
     id: "draft",
-    title: "Let Claude draft the rules",
-    body: "Claude turns the brief and the app's tables into rules a client can read. It only uses tables that exist and flags anything it had to guess.",
+    title: "Let FORGE draft the rules",
+    body: "FORGE AI turns the brief and the app's tables into rules a client can read. It only uses tables that exist and flags anything it had to guess.",
     move: "Press Draft rules with AI.",
     under: "The model only writes rules. Whether each one holds is decided later by real requests, never by the model.",
   },
@@ -58,7 +58,7 @@ export const STEPS: Step[] = [
     title: "A rule broke",
     body: "Signed in as a parent, FORGE could read tutor notes, including one about another family's child. That's the kind of hole clients never see until it's too late.",
     move: "Open the broken rule and copy the message for Lovable.",
-    under: "Claude reads the masked evidence and writes what it means and the message for Lovable. It describes only what the evidence shows.",
+    under: "FORGE AI reads the masked evidence and writes what it means and the message for Lovable. It describes only what the evidence shows.",
   },
   {
     id: "fix",

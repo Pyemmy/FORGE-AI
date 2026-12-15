@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Outcome, ProjectStatus } from "@/lib/types";
 
 export type IconName =
-  | "arrow" | "play" | "eye" | "key" | "user" | "file" | "send"
+  | "arrow" | "play" | "eye" | "key" | "user" | "file" | "send" | "share" | "link"
  
   | "check" | "cross" | "dash" | "clock" | "refresh" | "copy" | "external" | "chevron" | "alert" | "lock" | "plus" | "spark";
 
@@ -27,6 +27,8 @@ const PATHS: Record<IconName, ReactNode> = {
   file: (<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" /><path d="M14 3.5V8h4" /></>),
   send: <path d="M4 12l16-7.5-6 16-2.5-6.5z" />,
   spark: <path d="M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2" />,
+  share: (<><path d="M12 15V4M8 7.5L12 3.5l4 4" /><path d="M8.5 10.5H7a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1.5" /></>),
+  link: (<><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1" /><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1" /></>),
 };
 
 export function Icon({ name, size = 18, className = "", label }: { name: IconName; size?: number; className?: string; label?: string }) {

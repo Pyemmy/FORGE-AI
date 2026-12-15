@@ -2,7 +2,6 @@
 import { useRef } from "react";
 import { Icon, type IconName } from "@/components/marks";
 import { TICKER } from "./content";
-import { GlowCard } from "./pieces";
 import { useCountUp, useReducedMotion, useScrollProgress, useSeen } from "./hooks";
 
 /** The rules clients ask for, drifting past like a logo strip. */
@@ -72,58 +71,27 @@ export function Statement() {
   );
 }
 
-/** Three figures in a bento: the scale, the few that passed, and why clients need proof. */
+/** The audit in one slim line: three figures, each the height of a sentence. */
 export function Figures() {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useSeen(ref, 0.3);
+  const seen = useSeen(ref, 0.4);
   const pct = useCountUp(91, seen);
+  const clean = useCountUp(18, seen);
+  const items = [
+    { n: `${pct}%`, label: "of 200 live AI-built apps had a security hole, in one audit" },
+    { n: `${clean} of 200`, label: "came through that audit with no hole at all" },
+    { n: "0", label: "things FORGE adds, changes or deletes in your client\u2019s app" },
+  ];
   return (
-    <section aria-label="What the audit found" className="px-4 pb-8 pt-16 sm:px-8 sm:pt-20">
-      <div ref={ref} className="mx-auto grid max-w-[1180px] gap-4 md:grid-cols-12">
-        <GlowCard glow={6} className="flex min-h-[22rem] flex-col justify-between rounded-[28px] p-7 text-white md:col-span-5 sm:p-9">
-          <p className="max-w-[15rem] text-[0.95rem] font-medium text-white/90">Live AI-built apps with a security hole, in one audit</p>
-          <div>
-            <p className="headline text-[6.5rem] leading-[0.85] sm:text-[8.5rem]" aria-label="91 percent">
-              {pct}
-              <span className="text-[0.5em] align-top">%</span>
-            </p>
-            <p className="mt-3 max-w-[20rem] text-white/90">The apps looked finished. Their clients had signed off.</p>
-          </div>
-        </GlowCard>
-
-        <article className="flex min-h-[22rem] flex-col justify-between rounded-[28px] bg-paper p-7 md:col-span-4 sm:p-9">
-          <div>
-            <p className="headline text-[2.6rem] sm:text-[3rem]">18 of 200</p>
-            <p className="mt-2 max-w-[18rem] text-muted">came through the audit without a security hole. The rest shipped with one.</p>
-          </div>
-          <Dots go={seen} />
-        </article>
-
-        <article className="flex min-h-[15rem] flex-col justify-between overflow-hidden rounded-[28px] bg-ink p-7 md:min-h-[22rem] text-paper md:col-span-3 sm:p-9">
-          <Icon name="lock" size={26} className="text-board-accent" />
-          <div>
-            <p className="headline text-[1.9rem] leading-[1.08]">Your client can&rsquo;t read code.</p>
-            <p className="headline mt-1 text-[1.9rem] leading-[1.08] text-board-accent">They can read a Passport.</p>
-          </div>
-        </article>
+    <section aria-label="What the audit found" className="px-4 pt-16 sm:px-8 sm:pt-20">
+      <div ref={ref} className="mx-auto grid max-w-[1180px] divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {items.map((x) => (
+          <p key={x.label} className="flex min-h-16 items-center gap-4 py-3 md:px-6 md:first:pl-0 md:last:pr-0">
+            <span className="headline tabular shrink-0 text-[2rem] text-ink sm:text-[2.25rem]">{x.n}</span>
+            <span className="max-w-[17rem] text-[0.92rem] leading-snug text-muted">{x.label}</span>
+          </p>
+        ))}
       </div>
     </section>
-  );
-}
-
-/** 200 dots, 18 of them green: the audit at a glance. */
-function Dots({ go }: { go: boolean }) {
-  const reduced = useReducedMotion();
-  const pass = new Set([7, 23, 31, 48, 56, 70, 84, 97, 105, 118, 126, 139, 151, 163, 172, 180, 191, 198]);
-  return (
-    <div aria-hidden className="mt-6 grid grid-cols-[repeat(20,minmax(0,1fr))] gap-[5px]">
-      {Array.from({ length: 200 }, (_, i) => (
-        <span
-          key={i}
-          className={`aspect-square rounded-full transition-[background-color,transform] duration-500 ${go ? (pass.has(i) ? "scale-110 bg-pass-mark" : "bg-ink/80") : "bg-line"}`}
-          style={{ transitionDelay: go && !reduced ? `${(i % 20) * 18 + Math.floor(i / 20) * 30}ms` : "0ms" }}
-        />
-      ))}
-    </div>
   );
 }

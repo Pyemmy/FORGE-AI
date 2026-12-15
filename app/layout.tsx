@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Martian_Mono, Mona_Sans } from "next/font/google";
+import { Caveat, Martian_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
 
 // Mona Sans: a variable sans with a width axis, built for engineered product type. It
@@ -7,6 +7,8 @@ import "./globals.css";
 // Martian Mono: a technical mono for the machine's voice: release codes, requests, evidence.
 const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", display: "swap", axes: ["wdth"] });
 const martian = Martian_Mono({ subsets: ["latin"], variable: "--font-martian", display: "swap", axes: ["wdth"], preload: false });
+// Caveat: a handwriting face, used sparingly for the notes a person would scribble beside the work.
+const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap", weight: ["600", "700"], preload: false });
 
 export const metadata: Metadata = {
   title: { default: "FORGE AI", template: "%s | FORGE AI" },
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${mona.variable} ${martian.variable}`}>
+    <html lang="en-GB" className={`${mona.variable} ${martian.variable} ${hand.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/marks";
 import { BrandMark } from "@/components/Brand";
-import { Avatar, GlowCard, Seal } from "@/components/landing/pieces";
+import { Avatar, Seal } from "@/components/landing/pieces";
+import { IPhone, PassView, type PassRow, type PassStatus } from "@/components/landing/device";
 import type { LiveStatus, Proof, Result, Rule, Run, TableInfo, TestAccount } from "@/lib/types";
 
 /** Marks the element the guide is pointing at. */
@@ -52,7 +53,7 @@ function Pill({
 }: { tone: "ink" | "accent" | "ghost"; nub?: IconName | null; busy?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const onDark = tone !== "ghost";
   return (
-    <button type="button" {...rest} className={`pill-btn pill-${tone} group ${nub && !busy ? "pr-2" : ""} ${className}`}>
+    <button type="button" {...rest} className={`pill-btn pill-${tone} group ${className}`}>
       {busy && <Spinner className={onDark ? "border-white/30 border-t-white" : ""} />}
       {children}
       {nub && !busy && (
@@ -104,23 +105,21 @@ export function IntroView() {
   return (
     <div className="mx-auto grid max-w-3xl gap-7">
       <Heading title="A new client app to prove" sub="Everything here is made up for the demo: the client, the people and the data." />
-      <GlowCard glow={0} className="rise-in rounded-[28px] p-3 sm:p-5">
-        <article className="rounded-[22px] bg-white p-6 shadow-[0_24px_50px_-30px_rgba(120,45,18,0.5)] sm:p-8">
-          <header className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-pass-soft font-semibold text-pass">B</span>
-            <div>
-              <p className="font-semibold">Brightpath Tutors</p>
-              <p className="text-sm text-muted">The client&rsquo;s brief</p>
-            </div>
-          </header>
-          <blockquote className="mt-5 text-lg leading-[1.75] sm:text-[1.3rem]">
-            <BriefText />
-          </blockquote>
-          <p className="mt-5 flex items-center gap-2 text-sm text-muted">
-            <span aria-hidden className="h-3 w-5 rounded bg-accent-soft" /> The promises FORGE will turn into rules
-          </p>
-        </article>
-      </GlowCard>
+      <article className="rise-in rounded-[26px] border border-line-soft bg-white p-6 shadow-[0_30px_60px_-40px_rgba(17,18,20,0.45)] sm:p-9">
+        <header className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-pass-soft font-semibold text-pass">B</span>
+          <div>
+            <p className="font-semibold">Brightpath Tutors</p>
+            <p className="text-sm text-muted">The client&rsquo;s brief</p>
+          </div>
+        </header>
+        <blockquote className="mt-5 text-lg leading-[1.75] sm:text-[1.3rem]">
+          <BriefText />
+        </blockquote>
+        <p className="mt-5 flex items-center gap-2 text-sm text-muted">
+          <span aria-hidden className="h-3 w-5 rounded bg-accent-soft" /> The promises FORGE will turn into rules
+        </p>
+      </article>
       <ul className="rise-in flex flex-wrap gap-2 [animation-delay:120ms]">
         {[
           ["Built with", "Lovable"],
@@ -557,12 +556,12 @@ export function ResultView({
 
       <section aria-label="What this means" className="rounded-[22px] border border-line-soft p-5 sm:p-6">
         <p className="flex items-center gap-2 text-sm text-muted">
-          <Icon name="spark" size={15} className="text-accent" /> What this means, written by Claude from the evidence
+          <Icon name="spark" size={15} className="text-accent" /> What this means, written by FORGE AI from the evidence
         </p>
         {explained ? (
           <p className="fade-in mt-2.5 text-lg leading-relaxed">{result.impact}</p>
         ) : (
-          <div className="mt-3 grid gap-2" aria-label="Claude is reading the evidence">
+          <div className="mt-3 grid gap-2" aria-label="FORGE AI is reading the evidence">
             <span className="h-4 w-full rounded bg-paper-2" />
             <span className="h-4 w-4/5 rounded bg-paper-2" />
             <span className="mt-1 flex items-center gap-2 text-sm text-muted"><Spinner /> Reading the evidence…</span>
@@ -605,11 +604,11 @@ export function ResultView({
 
 /* ---------- The Passport, on the client's phone ---------- */
 
-const PANEL: Record<LiveStatus["status"], { word: string; text: string; soft: string; word_c: string; icon: IconName }> = {
-  current: { word: "Current", text: "The live app is the version that was tested.", soft: "bg-pass-soft", word_c: "text-pass", icon: "check" },
-  out_of_date: { word: "Out of date", text: "A new version went live after this proof.", soft: "bg-stale-soft", word_c: "text-ink", icon: "dash" },
-  broken: { word: "Broken", text: "A rule broke on the version that's live now.", soft: "bg-fail-soft", word_c: "text-fail", icon: "cross" },
-  unreachable: { word: "Can't check now", text: "FORGE couldn't reach the live app just now.", soft: "bg-paper-2", word_c: "text-ink", icon: "dash" },
+const PANEL: Record<LiveStatus["status"], { word: string; soft: string; word_c: string }> = {
+  current: { word: "Current", soft: "bg-pass-soft", word_c: "text-pass" },
+  out_of_date: { word: "Out of date", soft: "bg-stale-soft", word_c: "text-ink" },
+  broken: { word: "Broken", soft: "bg-fail-soft", word_c: "text-fail" },
+  unreachable: { word: "Can't check now", soft: "bg-paper-2", word_c: "text-ink" },
 };
 
 const STATES: { id: LiveStatus["status"]; dot: string; text: string }[] = [
@@ -638,110 +637,126 @@ export function PassportScreen({
   onReverify: () => void;
   target: Target;
 }) {
-  const p = PANEL[live.status];
   const date = new Date(proof.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const prev = useRef(live.status);
-  const [changed, setChanged] = useState(false);
-  useEffect(() => {
-    if (prev.current !== live.status) {
-      setChanged(true);
-      prev.current = live.status;
-      const t = setTimeout(() => setChanged(false), 900);
-      return () => clearTimeout(t);
-    }
-  }, [live.status]);
-
-  const checked = rules.filter((r) => r.approved);
-  const rowFor = (r: Rule) =>
-    brokenRuleIds.includes(r.id) ? { word: "Broke", c: "text-fail" }
-    : outcomes.get(r.id) === "pass" ? { word: "Held", c: "text-pass" }
-    : { word: "Not tested", c: "text-muted" };
+  const status: PassStatus = checking ? "checking" : live.status;
+  const rows: PassRow[] = rules
+    .filter((r) => r.approved)
+    .map((r) => ({
+      text: r.plain_text,
+      state: brokenRuleIds.includes(r.id) ? "broke" : outcomes.get(r.id) === "pass" ? "held" : "untested",
+    }));
+  const reverify =
+    live.status !== "current" || checking ? (
+      <Pill tone="ink" onClick={onReverify} disabled={checking} busy={checking} className={`mt-3 min-h-11 w-full ${tg(target, "reverify")}`}>
+        {!checking && <Icon name="refresh" size={16} />}
+        {checking ? "Re-verifying…" : "Re-verify"}
+      </Pill>
+    ) : null;
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
-      <div className="dots relative isolate grid place-items-center overflow-hidden rounded-[26px] bg-[#f3f1ec] px-4 pb-10 pt-24">
-        <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-2xl" />
-        <p className="absolute left-5 top-5 max-w-[11rem] text-sm leading-snug text-muted">What the client sees on their phone</p>
-        <div className="absolute right-4 top-3 z-10">
-          <div className="bob"><Seal size={108} date={date} muted={live.status !== "current" || checking} /></div>
+    <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      {/* the client's phone */}
+      <div className="relative grid place-items-center pb-4 pt-10">
+        <div aria-hidden className="absolute left-1/2 top-[46%] -z-0 h-[26rem] w-[min(26rem,100%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(245,213,203,0.7),rgba(245,213,203,0))]" />
+        <div className="relative">
+          <IPhone width={322} finish="silver" scroll label="What the client sees on their phone: the Proof Passport">
+            <PassView
+              client="Brightpath Tutors"
+              builder={proof.freelancer_name || "Ade Studio"}
+              date={date}
+              status={status}
+              rows={rows}
+              stampKey={proof.slug}
+              fields={[
+                { label: "Tested", value: date },
+                { label: "Version", value: proof.release_fingerprint, mono: true },
+              ]}
+              action={reverify}
+            />
+          </IPhone>
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-9 hidden sm:block">
+            <div className="bob"><Seal size={112} date={date} muted={live.status !== "current" || checking} /></div>
+          </div>
         </div>
+        <p className="mt-5 text-sm text-muted">What Brightpath sees on their phone</p>
+      </div>
 
-        <div className="w-full max-w-[20rem] rounded-[2.6rem] bg-ink p-[10px] shadow-[0_40px_80px_-30px_rgba(17,18,20,0.55)]">
-          <div className="relative max-h-[36rem] overflow-y-auto rounded-[2.1rem] bg-white">
-            <div aria-hidden className="absolute left-1/2 top-2.5 h-[20px] w-[84px] -translate-x-1/2 rounded-full bg-ink" />
-            <div className="px-5 pb-6 pt-12">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
-                <BrandMark size={12} className="text-accent" /> Proof Passport
-              </p>
-              <p className="headline mt-2 text-[1.75rem]">Brightpath Tutors</p>
-              <p className="mt-1 text-sm text-muted">Built by {proof.freelancer_name || "Ade Studio"}</p>
+      <div className="grid min-w-0 grid-cols-1 gap-4">
+        <ShareCard proof={proof} status={checking ? null : live.status} />
 
-              <div aria-live="polite" className={`mt-5 rounded-2xl px-4 py-4 transition-colors duration-500 ${checking ? "bg-paper-2" : p.soft} ${changed ? "pop-in" : ""}`}>
-                <p className={`flex items-center gap-2 text-xl font-semibold ${checking ? "text-ink" : p.word_c}`}>
-                  <Icon name={checking ? "refresh" : p.icon} size={20} className={checking ? "spin" : ""} /> {checking ? "Checking again" : p.word}
-                </p>
-                <p className="mt-1 text-sm leading-snug text-ink/80">{checking ? "Testing every rule on the version that's live now." : p.text}</p>
-                {live.status !== "current" && (
-                  <Pill tone="ink" onClick={onReverify} disabled={checking} busy={checking} className={`mt-4 w-full ${tg(target, "reverify")}`}>
-                    {!checking && <Icon name="refresh" size={16} />}
-                    {checking ? "Re-verifying…" : "Re-verify"}
-                  </Pill>
-                )}
-              </div>
+        <div className="rounded-[24px] border border-line-soft p-6 sm:p-7">
+          <p className="text-sm font-medium">Behind the Passport</p>
+          <p className="mt-2 leading-relaxed text-ink/80">
+            Each time the client opens the link, FORGE checks which version is live and compares it with the one it tested, <span className="hash text-ink">{proof.release_fingerprint}</span>.
+          </p>
+          <ul className="mt-5 grid gap-2">
+            {STATES.map((x) => {
+              const on = !checking && live.status === x.id;
+              return (
+                <li key={x.id} className={`flex items-start gap-3 rounded-2xl px-4 py-3 text-sm transition-colors duration-500 ${on ? PANEL[x.id].soft : "bg-paper text-muted"}`}>
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${x.dot}`} />
+                  <span className="flex-1">
+                    <span className={`font-semibold ${on ? PANEL[x.id].word_c : "text-ink"}`}>{PANEL[x.id].word}</span> when {x.text}
+                  </span>
+                  {on && <span className="fade-in shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-ink">Now</span>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-              <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded-xl bg-paper px-3 py-2.5">
-                  <dt className="text-xs text-muted">Version tested</dt>
-                  <dd className="hash mt-0.5">{proof.release_fingerprint}</dd>
-                </div>
-                <div className="rounded-xl bg-paper px-3 py-2.5">
-                  <dt className="text-xs text-muted">Live right now</dt>
-                  <dd key={live.currentFingerprint} className={`hash fade-in mt-0.5 ${live.currentFingerprint !== proof.release_fingerprint ? "font-semibold" : ""}`}>
-                    {live.currentFingerprint ?? "unknown"}
-                  </dd>
-                </div>
-              </dl>
+/** The link the freelancer sends: a rich preview, the address, and a copy button. */
+function ShareCard({ proof, status }: { proof: Proof; status: LiveStatus["status"] | null }) {
+  const [origin, setOrigin] = useState("");
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setOrigin(window.location.origin), []);
+  const link = `${origin}/p/${proof.slug}`;
+  const word = status ? PANEL[status].word : "Checking";
+  const copy = async () => {
+    await navigator.clipboard?.writeText(link).catch(() => undefined);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <section aria-label="Send the Passport" className="rounded-[24px] border border-line-soft p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="headline text-[1.6rem]">Send it to Brightpath</h3>
+          <p className="mt-1 text-sm text-muted">One link. It opens on any phone, with no account.</p>
+        </div>
+        <Avatar name="Brightpath Tutors" tone="accent" />
+      </div>
 
-              <p className="mt-6 text-xs text-muted">Tested {date}</p>
-              <ul className="mt-1.5 grid">
-                {checked.map((r) => {
-                  const row = rowFor(r);
-                  return (
-                    <li key={r.id} className="flex items-start justify-between gap-3 border-t border-line-soft py-2 text-sm leading-snug">
-                      <span className="text-ink/85">{r.plain_text}</span>
-                      <span className={`shrink-0 font-semibold ${row.c}`}>{row.word}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-4 rounded-xl bg-paper px-3 py-3 text-xs leading-relaxed text-muted">
-                Not a security certificate. FORGE only looked at data, for the rules above, on one version. Changes, payments, uploads and speed weren&rsquo;t tested.
-              </p>
+      {/* how the link lands in a chat */}
+      <div className="mt-5 flex justify-end">
+        <div className="w-full max-w-[21rem] overflow-hidden rounded-[22px] rounded-br-md bg-paper">
+          <div className="relative isolate flex h-[5.5rem] items-center justify-between overflow-hidden px-4 text-white" style={{ background: status === "current" ? "linear-gradient(155deg,#c4502a,#973a19)" : "linear-gradient(155deg,#393a3f,#1d1e21)" }}>
+            <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-30" />
+            <div>
+              <p className="text-xs text-white/75">Proof Passport</p>
+              <p className="headline text-[1.25rem]">Brightpath Tutors</p>
             </div>
+            <Seal size={56} spin={false} muted={status !== "current"} />
+          </div>
+          <div className="px-4 py-3">
+            <p className="text-sm font-medium">Built by {proof.freelancer_name || "Ade Studio"}. Status: {word}.</p>
+            <p className="mt-0.5 truncate text-xs text-muted">{link.replace(/^https?:\/\//, "")}</p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-[24px] border border-line-soft p-6 sm:p-7">
-        <p className="text-sm text-muted">Behind the Passport</p>
-        <p className="mt-2 text-lg leading-relaxed">
-          Each time the client opens the link, FORGE checks which version is live and compares it with the one it tested, <span className="hash">{proof.release_fingerprint}</span>.
-        </p>
-        <ul className="mt-5 grid gap-2">
-          {STATES.map((s) => {
-            const on = !checking && live.status === s.id;
-            return (
-              <li key={s.id} className={`flex items-start gap-3 rounded-2xl px-4 py-3 text-sm transition-colors duration-500 ${on ? PANEL[s.id].soft : "bg-paper/60 text-muted"}`}>
-                <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
-                <span className="flex-1">
-                  <span className={`font-semibold ${on ? PANEL[s.id].word_c : "text-ink"}`}>{PANEL[s.id].word}</span> when {s.text}
-                </span>
-                {on && <span className="fade-in shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-ink">Now</span>}
-              </li>
-            );
-          })}
-        </ul>
+      <div className="mt-4 flex items-center gap-2 rounded-full border border-line-soft bg-white p-1.5 pl-4">
+        <Icon name="link" size={16} className="shrink-0 text-accent" />
+        <span className="hash min-w-0 flex-1 truncate text-[0.8rem]">{link.replace(/^https?:\/\//, "")}</span>
+        <button type="button" onClick={() => void copy()} className="pill-btn pill-ink min-h-10 shrink-0 px-4">
+          <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy link"}
+        </button>
       </div>
-    </div>
+      <p className="mt-2.5 text-xs leading-relaxed text-muted">A sample link: in this demo the Passport lives on this screen only.</p>
+    </section>
   );
 }

@@ -22,7 +22,7 @@ export function Faq() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <h2 id="faq-title" className="headline text-[2.6rem] sm:text-[3.6rem]">Questions freelancers ask</h2>
           <p className="mt-5 max-w-sm text-lg text-muted">Straight answers, including what FORGE doesn&rsquo;t do.</p>
-          <Link href="/demo/tour" className="pill-btn pill-ink group mt-8 pr-2">
+          <Link href="/demo/tour" className="pill-btn pill-ink group mt-8">
             See it for yourself
             <span className="nub bg-white/15"><Icon name="arrow" size={14} /></span>
           </Link>

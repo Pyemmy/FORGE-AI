@@ -316,7 +316,7 @@ export function RulebookSection({
 
       {drafting && rules.length === 0 && (
         <p className="mt-6 flex items-center gap-3 text-muted" role="status">
-          <Spinner /> Claude is reading the brief against {project.tables.length} tables and {accounts.length} test accounts.
+          <Spinner /> FORGE AI is reading the brief against {project.tables.length} tables and {accounts.length} test accounts.
         </p>
       )}
 
