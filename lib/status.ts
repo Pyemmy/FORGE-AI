@@ -8,7 +8,7 @@ export interface LiveStatus {
   reason: string;
   currentFingerprint: string | null;
   newerProof: Pick<Proof, "slug" | "release_fingerprint" | "created_at"> | null;
-  brokenRun: Pick<Run, "id" | "started_at" | "release_fingerprint"> | null;
+  brokenRun: Pick<Run, "id" | "started_at" | "finished_at" | "release_fingerprint"> | null;
   checkedAt: string;
 }
 
@@ -35,14 +35,14 @@ export async function proofStatus(proof: Proof, project: Pick<Project, "id" | "a
 
   const latest = await db()
     .from("runs")
-    .select("id,status,started_at,release_fingerprint")
+    .select("id,status,started_at,finished_at,release_fingerprint")
     .eq("project_id", project.id)
     .eq("release_fingerprint", current)
     .gt("started_at", proof.created_at)
     .neq("status", "running")
     .order("started_at", { ascending: false })
     .limit(1)
-    .maybeSingle<Pick<Run, "id" | "status" | "started_at" | "release_fingerprint">>();
+    .maybeSingle<Pick<Run, "id" | "status" | "started_at" | "finished_at" | "release_fingerprint">>();
 
   const newer = await db()
     .from("proofs")

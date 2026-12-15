@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit",
+    "lint": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "check:brightpath": "tsx --conditions=react-server scripts/check-brightpath.ts",
     "seed:brightpath-local": "tsx scripts/seed-brightpath-local.ts"
