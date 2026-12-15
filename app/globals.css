@@ -3,62 +3,76 @@
 /*
   FORGE tokens. Quality bar: "reads like a stamped inspection certificate,
   and stays readable from the back of a room."
-  Colour names say their job. Only pass, fail and out-of-date carry meaning;
-  `note` marks AI assumptions (CLAUDE.md §9). Contrast ratios: docs/design/TOKENS.md.
+  Colour names say their job. Pass, fail and out-of-date carry meaning; the brand
+  orange marks the one action that matters; `note` marks AI assumptions.
 */
 @theme {
-  --color-ink: #0f1b2d;
-  --color-ink-2: #1b2a40;
-  --color-paper: #eef2f6;
+  /* Brand (FORGE_AI.pdf). Ratios are against paper unless noted. */
+  --color-ink: #111214;          /* 17.2:1 */
+  --color-ink-2: #26272b;
+  --color-paper: #f7f5f1;
+  --color-paper-2: #efece6;
   --color-sheet: #ffffff;
-  --color-line: #c9d2dd;
-  --color-line-soft: #dde3ea;
-  --color-muted: #4a5a6e;
-  --color-focus: #2b59e0;
+  --color-line: #dcd8d0;
+  --color-line-soft: #e9e6df;
+  --color-muted: #5c5d60;        /* 6.05:1 */
+  --color-stone: #adaba5;        /* decorative only; 8.2:1 on ink */
+  --color-focus: #c4502a;        /* 4.3:1 ring */
 
-  --color-pass: #0b7a4b;
-  --color-pass-soft: #e2f3ea;
-  --color-fail: #b3261e;
-  --color-fail-soft: #fbe8e6;
-  --color-stale: #5b3cc4;
-  --color-stale-soft: #ece8fb;
+  --color-accent: #d85a30;       /* brand orange: marks, large type, fills */
+  --color-accent-strong: #c4502a;/* white text 4.64:1 */
+  --color-accent-soft: #f5d5cb;  /* ink text 13.6:1 */
+  --color-rust: #a8421f;
+
+  --color-pass: #1f6f53;         /* brand green, text-safe */
+  --color-pass-mark: #2e8b6a;
+  --color-pass-soft: #dcece5;
+  --color-fail: #b42318;         /* 6.04:1, kept apart from the brand orange */
+  --color-fail-soft: #fbe4df;
+  --color-stale: #5c5d60;        /* out of date reads as faded, not alarming */
+  --color-stale-soft: #e8e6e1;
   --color-note: #6f4a00;
-  --color-note-soft: #fcf1d6;
+  --color-note-soft: #fcf0d4;
 
-  /* On the dark run board */
-  --color-board-text: #e9eef5;
-  --color-board-muted: #a7b4c6;
-  --color-board-line: #2c3d57;
-  --color-board-pass: #6fe0a6;
-  --color-board-fail: #ff9b90;
-  --color-board-wait: #8796ab;
+  /* Dark surfaces (run board, bands). Ratios against ink. */
+  --color-board-text: #f7f5f1;   /* 17.2:1 */
+  --color-board-muted: #adaba5;  /* 8.2:1 */
+  --color-board-line: #2c2d31;
+  --color-board-raise: #1b1c1f;
+  --color-board-pass: #62a88f;   /* 6.7:1 */
+  --color-board-fail: #ff8a7a;   /* 8.2:1 */
+  --color-board-wait: #8c8b87;   /* 5.5:1 */
+  --color-board-accent: #e18363; /* 6.8:1 */
 
-  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-display: var(--font-mona), system-ui, sans-serif;
+  --font-sans: var(--font-mona), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, "SFMono-Regular", monospace;
 
   --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.4;
+  --text-xs--line-height: 1.45;
   --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.45;
+  --text-sm--line-height: 1.5;
   --text-base: 1.0625rem;
-  --text-base--line-height: 1.5;
+  --text-base--line-height: 1.55;
   --text-lg: 1.25rem;
-  --text-lg--line-height: 1.4;
+  --text-lg--line-height: 1.45;
   --text-xl: 1.5rem;
   --text-xl--line-height: 1.25;
   --text-2xl: 2rem;
-  --text-2xl--line-height: 1.15;
+  --text-2xl--line-height: 1.12;
   --text-3xl: 2.75rem;
-  --text-3xl--line-height: 1.05;
+  --text-3xl--line-height: 1.04;
   --text-4xl: 4rem;
   --text-4xl--line-height: 1;
+  --text-5xl: 5.5rem;
+  --text-5xl--line-height: 0.96;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 18px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
@@ -76,12 +90,13 @@
   }
   h1, h2, h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 620;
+    font-stretch: 108%;
     text-wrap: balance;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
   p { text-wrap: pretty; }
-  ::selection { background: #cfdcff; color: var(--color-ink); }
+  ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
@@ -96,7 +111,8 @@
   .hash {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
+    font-size: 0.92em;
+    letter-spacing: 0;
   }
 
   /* Buttons: one primary per screen. Keep width while loading. */
@@ -108,7 +124,7 @@
     min-height: 44px;
     padding: 0 1.125rem;
     border-radius: var(--radius-sm);
-    font-weight: 500;
+    font-weight: 560;
     font-size: var(--text-sm);
     line-height: 1;
     white-space: nowrap;
@@ -117,16 +133,18 @@
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn-primary { background: var(--color-ink); color: #fff; }
   .btn-primary:hover:not(:disabled) { background: var(--color-ink-2); }
-  .btn-primary:disabled { background: #6b7a8e; }
+  .btn-primary:disabled { background: #77787c; }
+  .btn-accent { background: var(--color-accent-strong); color: #fff; }
+  .btn-accent:hover:not(:disabled) { background: var(--color-rust); }
   .btn-secondary { background: var(--color-sheet); color: var(--color-ink); border: 1px solid var(--color-line); }
   .btn-secondary:hover:not(:disabled) { border-color: var(--color-ink); }
-  .btn-secondary:disabled { color: #6b7a8e; }
+  .btn-secondary:disabled { color: #77787c; }
   .btn-quiet { color: var(--color-ink); padding: 0 0.625rem; }
   .btn-quiet:hover:not(:disabled) { background: var(--color-line-soft); }
   .btn-danger-quiet { color: var(--color-fail); padding: 0 0.625rem; }
   .btn-danger-quiet:hover:not(:disabled) { background: var(--color-fail-soft); }
   .btn-on-dark { background: #fff; color: var(--color-ink); }
-  .btn-on-dark:hover:not(:disabled) { background: #dfe6ef; }
+  .btn-on-dark:hover:not(:disabled) { background: var(--color-paper-2); }
 
   .field-label { display: block; font-weight: 500; font-size: var(--text-sm); margin-bottom: 0.375rem; }
   .field-hint { color: var(--color-muted); font-size: var(--text-xs); margin-top: 0.375rem; }
@@ -142,7 +160,7 @@
     color: var(--color-ink);
     transition: border-color 160ms var(--ease-out);
   }
-  .input:hover { border-color: #9aa8b9; }
+  .input:hover { border-color: var(--color-stone); }
   .input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 0; border-color: var(--color-focus); }
   .input[aria-invalid="true"] { border-color: var(--color-fail); }
   textarea.input { line-height: 1.5; resize: vertical; }
@@ -174,4 +192,94 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* ---------- Landing and guided demo ---------- */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    text-wrap: balance;
+  }
+  .wide { font-stretch: 118%; }
+  /* The one highlight idea: the logo's bar slides under the words that matter. */
+  .bar-mark { position: relative; z-index: 0; white-space: nowrap; }
+  .bar-mark::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -0.04em;
+    right: -0.04em;
+    bottom: 0.2em;
+    height: 0.2em;
+    border-radius: 0.05em;
+    background: var(--color-accent);
+    transform-origin: left center;
+    transform: scaleX(var(--bar, 1));
+    transition: transform 700ms var(--ease-out);
+  }
+  .bar-draw::after { animation: bar-draw 900ms var(--ease-out) 350ms both; }
+  .eyebrowless { margin-top: 0; }
+  .window {
+    background: var(--color-sheet);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 0 rgba(17, 18, 20, 0.04), 0 30px 60px -30px rgba(17, 18, 20, 0.35);
+  }
+  .float-card {
+    background: var(--color-sheet);
+    border-radius: var(--radius-md);
+    box-shadow: 0 1px 0 rgba(17, 18, 20, 0.05), 0 18px 40px -18px rgba(17, 18, 20, 0.4);
+  }
+  .dots {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23111214' fill-opacity='0.11'/%3E%3C/svg%3E");
+  }
+  .dots-dark {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='1.5' cy='1.5' r='1.1' fill='%23f7f5f1' fill-opacity='0.09'/%3E%3C/svg%3E");
+  }
+  /* Smooth disclosure: rows animate open with the grid-rows trick. */
+  .disclose { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-out); }
+  .disclose[data-open="true"] { grid-template-rows: 1fr; }
+  .disclose > * { overflow: hidden; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bar-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ping-once {
+  0% { box-shadow: 0 0 0 0 rgba(216, 90, 48, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(216, 90, 48, 0); }
+}
+@keyframes scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.rise-in { animation: rise-in 520ms var(--ease-out) both; }
+.slide-in-right { animation: slide-in-right 420ms var(--ease-out) both; }
+.pop-in { animation: pop-in 460ms var(--ease-out) both; }
+.fade-in { animation: fade-in 360ms var(--ease-out) both; }
+.spin { animation: spin 0.9s linear infinite; }
+/* The guide's target: an orange ring that pings once when the step starts. */
+.tour-target {
+  position: relative;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  animation: ping-once 900ms var(--ease-out) 2;
 }

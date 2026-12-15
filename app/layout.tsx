@@ -1,28 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { Martian_Mono, Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-// Newsreader: an editorial serif with optical sizes, the certificate's voice.
-// IBM Plex Sans + Mono: one engineered superfamily for the interface and the machine data.
-const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap", axes: ["opsz"] });
-const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-sans", display: "swap" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap", preload: false });
+// Mona Sans: a variable sans with a width axis, built for engineered product type. It
+// matches the logo's square, sturdy letters and stretches wide for headlines.
+// Martian Mono: a technical mono for the machine's voice: release codes, requests, evidence.
+const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", display: "swap", axes: ["wdth"] });
+const martian = Martian_Mono({ subsets: ["latin"], variable: "--font-martian", display: "swap", axes: ["wdth"], preload: false });
 
 export const metadata: Metadata = {
-  title: { default: "FORGE", template: "%s · FORGE" },
+  title: { default: "FORGE AI", template: "%s | FORGE AI" },
   description: "AI builds it. FORGE proves it. Proof that an AI-built client app keeps the client's rules, tied to the release it tested.",
-  applicationName: "FORGE",
+  applicationName: "FORGE AI",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1b2d",
+  themeColor: "#111214",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en-GB" className={`${mona.variable} ${martian.variable}`}>
       <body>{children}</body>
     </html>
   );

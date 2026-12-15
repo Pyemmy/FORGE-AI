@@ -74,7 +74,7 @@ export function PassportView({
   return (
     <div className="min-h-dvh">
       <header className="mx-auto flex max-w-[880px] items-center gap-3 px-5 pt-6 sm:px-8 sm:pt-10">
-        <BrandMark size={24} />
+        <BrandMark size={22} className="text-accent" />
         <p className="text-sm font-medium">Proof Passport</p>
       </header>
 

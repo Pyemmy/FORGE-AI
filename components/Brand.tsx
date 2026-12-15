@@ -1,26 +1,33 @@
-// The logo and wordmark live here only, so the real logo is a one-file swap (CLAUDE.md §9).
+// The FORGE AI logo, from the brand file (FORGE_AI.pdf). The only place the logo lives.
 import Link from "next/link";
 
+const MARK = "M 29.14 99.91 C 31.44 99.91 33.3 101.77 33.3 104.07 L 33.3 129.05 C 33.3 131.35 31.44 133.21 29.14 133.21 L 4.16 133.21 C 1.86 133.21 0 131.35 0 129.05 L 0 104.07 C 0 101.77 1.86 99.91 4.16 99.91 Z M 129.05 0 C 131.35 0 133.21 1.86 133.21 4.16 L 133.21 29.14 C 133.21 31.44 131.35 33.3 129.05 33.3 L 44.61 33.3 C 43.64 33.3 42.76 32.98 42.06 32.43 L 33.42 39.87 C 33.38 39.9 33.34 39.93 33.3 39.95 L 33.3 61.87 L 47.75 68.03 C 48.51 67.16 49.63 66.61 50.88 66.61 L 129.05 66.61 C 131.35 66.61 133.21 68.47 133.21 70.77 L 133.21 95.75 C 133.21 98.05 131.35 99.91 129.05 99.91 L 50.88 99.91 C 48.58 99.91 46.71 98.05 46.71 95.75 L 46.71 74.52 L 28.17 66.61 L 4.16 66.61 C 1.86 66.61 0 64.74 0 62.45 L 0 37.46 C 0 35.17 1.86 33.3 4.16 33.3 L 29.14 33.3 C 29.75 33.3 30.32 33.43 30.84 33.67 L 40.45 25.41 L 40.45 4.16 C 40.45 1.86 42.31 0 44.61 0 Z M 129.05 0";
+const WORD = "M 182.57 114.61 Z M 250.57 36.74 L 210.04 36.74 L 210.04 57.54 L 242.57 57.54 L 242.57 75.68 L 210.04 75.68 L 210.04 114.61 L 191.91 114.61 L 191.91 18.61 L 250.57 18.61 Z M 253.2 114.61 Z M 305.06 116.61 C 291.33 116.61 278 111.27 269.73 100.88 C 262 91.54 258.53 79.41 258.53 66.61 C 258.53 53.81 262 41.54 269.73 32.21 C 278.13 21.68 291.2 16.61 305.06 16.61 C 318.93 16.61 331.86 21.81 340.39 32.21 C 348.53 42.07 351.33 53.81 351.6 66.61 C 351.33 79.94 348.26 91.27 340.39 100.88 C 331.6 111.54 318.39 116.61 305.06 116.61 Z M 305.06 99.54 C 313.33 99.68 321.2 96.34 326 89.94 C 330.8 83.54 332.39 75.01 332.39 66.61 C 332.39 58.21 330.8 49.54 326 43.27 C 321.2 36.88 313.33 33.81 305.06 33.68 C 296.8 33.54 288.8 36.88 284.13 43.27 C 279.2 49.54 277.46 58.21 277.6 66.61 C 277.73 75.01 279.2 83.54 284.13 89.94 C 288.8 96.34 296.8 99.41 305.06 99.54 Z M 356.95 114.61 Z M 420.41 114.61 L 404.55 81.94 L 384.41 81.94 L 384.41 114.61 L 366.28 114.61 L 366.28 18.61 L 406.81 18.61 C 418.14 18.61 424.41 21.41 429.88 26.74 C 436.81 33.41 439.48 40.34 439.61 50.34 C 439.75 59.41 436.28 67.68 430.95 73.01 C 428.68 75.27 426.14 77.14 423.35 78.47 L 440.95 114.61 Z M 384.41 35.68 L 384.41 65.01 L 407.35 65.01 C 410.95 65.01 415.35 63.41 418.14 59.94 C 420.28 57.41 421.21 53.54 421.21 50.34 C 421.21 46.88 420.41 42.61 418.01 39.68 C 415.61 36.88 412.28 35.68 407.35 35.68 Z M 443.57 114.61 Z M 539.44 63.81 C 539.57 65.01 539.7 69.01 539.7 69.41 C 539.7 83.14 535.04 94.47 528.11 102.61 C 519.57 112.47 507.3 116.61 494.24 116.61 C 480.11 116.61 467.84 111.01 459.97 100.88 C 452.24 90.88 448.91 79.27 448.91 66.61 C 448.91 53.41 451.97 41.54 459.84 32.07 C 468.37 21.68 480.37 16.61 494.24 16.61 C 505.3 16.61 514.77 18.88 522.64 25.27 C 531.3 32.21 535.44 40.34 537.57 49.54 L 517.7 52.34 C 516.5 48.34 514.91 44.61 510.91 40.88 C 507.04 37.27 501.7 35.27 495.44 35.41 C 487.57 35.27 479.97 38.47 475.57 44.47 C 470.91 50.47 469.57 58.61 469.44 66.61 C 469.57 74.61 470.91 82.61 475.57 88.74 C 479.97 94.74 487.57 97.94 495.44 97.81 C 501.57 97.94 506.77 95.81 510.91 92.21 C 515.17 88.47 517.57 82.61 518.24 77.81 L 499.57 77.81 L 499.57 63.81 Z M 545.07 114.61 Z M 617.07 35.54 L 572.54 35.54 L 572.54 56.07 L 609.07 56.07 L 609.07 73.01 L 572.54 73.01 L 572.54 97.68 L 617.07 97.68 L 617.07 114.61 L 554.41 114.61 L 554.41 18.61 L 617.07 18.61 Z M 653.07 114.61 Z M 722.8 114.61 L 716.67 94.61 L 680.54 94.61 L 674.41 114.61 L 655.74 114.61 L 685.07 18.61 L 712.14 18.61 L 741.47 114.61 Z M 685.61 77.68 L 711.34 77.68 L 698.41 35.68 Z M 744.2 114.61 Z M 754.86 18.61 L 773 18.61 L 773 114.61 L 754.86 114.61 Z M 754.86 18.61";
+
+/** The F-mark alone: three bars and two nodes, joined like a checked path. */
 export function BrandMark({ size = 28, className = "" }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className={className}>
-      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2.25" />
-      <circle cx="16" cy="16" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.1" strokeDasharray="1.8 1.6" />
-      <path d="M11.8 16.4l3 3 5.6-6.2" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 134 134" aria-hidden className={className} fill="currentColor">
+      <path d={MARK} />
+    </svg>
+  );
+}
+
+/** Mark and wordmark. `markClass` colours the mark separately (the brand orange, usually). */
+export function Logo({ height = 22, className = "", markClass = "", fluid = false }: { height?: number; className?: string; markClass?: string; fluid?: boolean }) {
+  return (
+    <svg height={fluid ? undefined : height} viewBox="0 0 774 134" role="img" aria-label="FORGE AI" className={className} fill="currentColor">
+      <path d={MARK} className={markClass} />
+      <path d={WORD} />
     </svg>
   );
 }
 
 export function Brand({ href = "/", size = "md", tone = "ink" }: { href?: string | null; size?: "sm" | "md"; tone?: "ink" | "light" }) {
-  const inner = (
-    <span className={`inline-flex items-center gap-2 ${tone === "light" ? "text-white" : "text-ink"}`}>
-      <BrandMark size={size === "sm" ? 22 : 28} />
-      <span className={`font-display font-semibold tracking-[0.06em] ${size === "sm" ? "text-base" : "text-lg"}`}>FORGE</span>
-    </span>
-  );
+  const inner = <Logo height={size === "sm" ? 16 : 20} className={tone === "light" ? "text-paper" : "text-ink"} markClass="text-accent" />;
   if (!href) return inner;
   return (
-    <Link href={href} className="inline-flex min-h-11 items-center rounded-sm" aria-label="FORGE home">
+    <Link href={href} className="inline-flex min-h-11 items-center rounded-sm" aria-label="FORGE AI home">
       {inner}
     </Link>
   );

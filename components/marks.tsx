@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { Outcome, ProjectStatus } from "@/lib/types";
 
 export type IconName =
+  | "arrow" | "play" | "eye" | "key" | "user" | "file" | "send"
+ 
   | "check" | "cross" | "dash" | "clock" | "refresh" | "copy" | "external" | "chevron" | "alert" | "lock" | "plus" | "spark";
 
 const PATHS: Record<IconName, ReactNode> = {
@@ -17,6 +19,13 @@ const PATHS: Record<IconName, ReactNode> = {
   alert: (<><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.2v.3" /></>),
   lock: (<><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>),
   plus: <path d="M12 5v14M5 12h14" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
+  eye: (<><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>),
+  key: (<><circle cx="8" cy="15" r="3.5" /><path d="M10.5 12.5L19 4M16 7l2.5 2.5M14 9l2 2" /></>),
+  user: (<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></>),
+  file: (<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" /><path d="M14 3.5V8h4" /></>),
+  send: <path d="M4 12l16-7.5-6 16-2.5-6.5z" />,
   spark: <path d="M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2" />,
 };
 
