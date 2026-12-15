@@ -44,10 +44,10 @@ export function Stamp({
         <g filter={`url(#${id}-ink)`} fill="none" stroke="currentColor" opacity="0.94">
           <circle cx="100" cy="100" r="92" strokeWidth="4.5" />
           <circle cx="100" cy="100" r="61" strokeWidth="1.6" />
-          <text fill="currentColor" stroke="none" fontFamily="var(--font-plex-sans), sans-serif" fontWeight="600" fontSize="11.2" letterSpacing="1.6">
+          <text fill="currentColor" stroke="none" fontFamily="var(--font-mona), sans-serif" fontWeight="600" fontSize="11.2" letterSpacing="1.6">
             <textPath href={`#${id}-rim`} startOffset="0" textLength={470} lengthAdjust="spacing">{rim}</textPath>
           </text>
-          <text x="100" y={v.lines.length > 1 ? 96 : 108} textAnchor="middle" fill="currentColor" stroke="none" fontFamily="var(--font-newsreader), serif" fontWeight="600" fontSize="27">
+          <text x="100" y={v.lines.length > 1 ? 96 : 108} textAnchor="middle" fill="currentColor" stroke="none" fontFamily="var(--font-mona), sans-serif" fontWeight="600" fontSize="27">
             {v.lines.map((l, i) => (
               <tspan key={l} x="100" dy={i === 0 ? 0 : 27}>{l}</tspan>
             ))}
