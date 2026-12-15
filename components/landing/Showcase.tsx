@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
 import { Icon } from "@/components/marks";
 import { RULES } from "./content";
-import { GlowCard, PhonePassport, Seal } from "./pieces";
+import { GlowCard, Seal } from "./pieces";
+import { IPhone, PassView } from "./device";
 import { useReducedMotion } from "./hooks";
 
 /** Three reasons the proof can be believed. The middle one carries the glow. */
@@ -61,7 +62,7 @@ function Card({ title, text, children }: { title: string; text: string; children
 
 const NOTES = [
   { text: "6 promises held", icon: "check" as const, tone: "text-pass", pos: "left-[3%] top-[22%]", depth: 18 },
-  { text: "No login needed", icon: "lock" as const, tone: "text-ink", pos: "right-[3%] top-[46%]", depth: 28 },
+  { text: "One link, no login", icon: "link" as const, tone: "text-ink", pos: "right-[3%] top-[46%]", depth: 28 },
   { text: "Tested 16 Dec 2026", icon: "clock" as const, tone: "text-ink", pos: "left-[3%] bottom-[22%]", depth: 24 },
   { text: "Gaps listed, never hidden", icon: "dash" as const, tone: "text-muted", pos: "right-[3%] bottom-[10%]", depth: 14 },
 ];
@@ -94,7 +95,7 @@ export function PassportShowcase() {
               </li>
             ))}
           </ul>
-          <Link href="/demo/tour" className="pill-btn pill-accent group self-start pr-2">
+          <Link href="/demo/tour" className="pill-btn pill-accent group self-start">
             Issue one in the demo
             <span className="nub bg-white/20"><Icon name="arrow" size={14} /></span>
           </Link>
@@ -104,11 +105,13 @@ export function PassportShowcase() {
           ref={box}
           onPointerMove={move}
           onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-          className="dots relative grid min-h-[38rem] place-items-center overflow-hidden bg-[#f3f1ec] px-4 pb-16 pt-32 sm:py-16"
+          className="dots relative grid min-h-[44rem] place-items-center overflow-hidden bg-[#f3f1ec] px-4 pb-16 pt-32 sm:py-20"
         >
           <div aria-hidden className="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-2xl" />
           <div className="relative transition-transform duration-300 ease-out" style={{ transform: `translate(${tilt.x * -10}px, ${tilt.y * -10}px)` }}>
-            <PhonePassport status="current" width={262} rows={RULES.slice(0, 5).map((t) => ({ text: t, state: "held" as const }))} />
+            <IPhone width={286} finish="orange" label="The client's phone, showing their Proof Passport">
+              <PassView status="current" rows={RULES.map((t) => ({ text: t, state: "held" as const }))} />
+            </IPhone>
           </div>
           <div className="absolute right-[4%] top-[5%] transition-transform duration-300 ease-out" style={{ transform: `translate(${tilt.x * 26}px, ${tilt.y * 26}px)` }}>
             <div className="bob origin-top-right scale-[0.7] sm:scale-100"><Seal size={150} /></div>

@@ -2,10 +2,10 @@
 import { useRef } from "react";
 import { Icon } from "@/components/marks";
 import { RULES } from "./content";
-import { PhonePassport, type PhoneRow, type PhoneStatus } from "./pieces";
+import { IPhone, PassView, type PassRow, type PassStatus } from "./device";
 import { clamp, useReducedMotion, useScrollProgress } from "./hooks";
 
-const MOMENTS: { date: string; title: string; text: string; status: PhoneStatus; word: string; tone: string }[] = [
+const MOMENTS: { date: string; title: string; text: string; status: PassStatus; word: string; tone: string }[] = [
   {
     date: "16 Dec",
     title: "The proof is issued",
@@ -58,9 +58,9 @@ export function LivingLine() {
   const active = Math.max(0, STOPS.filter((s) => draw >= s - 0.04).length - 1);
   const m = MOMENTS[active] ?? MOMENTS[0]!;
 
-  const rows: PhoneRow[] = RULES.slice(0, 4).map((t, i) => ({
+  const rows: PassRow[] = RULES.map((t, i) => ({
     text: t,
-    state: m.status === "broken" && i === 2 ? "broke" : m.status === "out_of_date" ? "pending" : "held",
+    state: m.status === "broken" && i === 2 ? "broke" : "held",
   }));
   const date = active >= 3 ? "31 Dec 2026" : "16 Dec 2026";
 
@@ -75,7 +75,7 @@ export function LivingLine() {
           <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-sm text-board-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-accent glow-breathe" /> Living Proof
           </p>
-          <h2 id="living-title" className="headline mx-auto mt-6 max-w-[16ch] text-[2.6rem] sm:text-[4.2rem]">
+          <h2 id="living-title" className="headline mx-auto mt-6 max-w-[22ch] text-[2.3rem] sm:text-[3.4rem] lg:text-[3.9rem]">
             A proof that notices when the app changes
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg text-board-muted">
@@ -120,7 +120,11 @@ export function LivingLine() {
                 </ol>
               </div>
               <div className="flex justify-center">
-                <div className="[@media(max-height:860px)]:scale-[0.85]"><PhonePassport status={m.status} rows={rows} date={date} width={290} /></div>
+                <div className="origin-center [@media(max-height:860px)]:scale-[0.84] [@media(max-height:760px)]:scale-[0.74]">
+                  <IPhone width={282} finish="silver" label="The client's phone, showing their Proof Passport">
+                    <PassView status={m.status} rows={rows} date={date} stampKey={active} />
+                  </IPhone>
+                </div>
               </div>
             </div>
           </div>
@@ -139,7 +143,9 @@ export function LivingLine() {
             </li>
           ))}
           <li className="flex justify-center pt-6">
-            <PhonePassport status="current" width={250} rows={RULES.slice(0, 4).map((t) => ({ text: t, state: "held" as const }))} date="31 Dec 2026" />
+            <IPhone width={250} finish="silver" label="The client's phone, showing their Proof Passport">
+              <PassView status="current" rows={RULES.map((t) => ({ text: t, state: "held" as const }))} date="31 Dec 2026" />
+            </IPhone>
           </li>
         </ol>
       </div>

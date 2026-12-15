@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark, Logo } from "@/components/Brand";
 import { Icon } from "@/components/marks";
-import { ForgeBackdrop, GlowCard } from "@/components/landing/pieces";
+import { GlowCard } from "@/components/landing/pieces";
 import { DEMO_APP } from "@/lib/demo/app";
 import { fingerprintOf, liveStatusFor, rulesOf, runPayload } from "@/lib/demo/world";
 import type { Project, Proof, Result, Rule, Run } from "@/lib/types";
@@ -281,7 +281,7 @@ export function Tour() {
         <p className="mt-2 text-ink/80">Issue the Passport under your name. It covers version <span className="hash text-ink">{run.release_fingerprint}</span> only.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-medium">{form.freelancer}</span>
-          <button type="button" onClick={() => void issue()} disabled={busy === "issue"} className={`pill-btn pill-accent group pr-2 ${target === "issue" ? "tour-target" : ""}`}>
+          <button type="button" onClick={() => void issue()} disabled={busy === "issue"} className={`pill-btn pill-accent group ${target === "issue" ? "tour-target" : ""}`}>
             {busy === "issue" ? "Issuing…" : "Issue the Proof Passport"}
             <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
           </button>
@@ -329,71 +329,64 @@ export function Tour() {
   const counter = step === "done" ? "Finished" : `Step ${index + 1} of ${STEPS.length}`;
 
   return (
-    <div className="relative h-dvh overflow-hidden">
-      <ForgeBackdrop />
-
-      {/* The frame, like the landing page */}
-      <div className="absolute inset-1.5 flex flex-col overflow-hidden rounded-[22px] bg-paper sm:inset-3 sm:rounded-[30px] lg:inset-4">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(55%_100%_at_75%_0%,rgba(245,213,203,0.75),rgba(245,213,203,0))]" />
-
-        <header className="relative flex h-16 shrink-0 items-center gap-3 px-4 sm:h-[4.5rem] sm:px-5">
-          <Link href="/demo" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
-            <Logo height={18} markClass="text-accent" />
-          </Link>
-          <span className="hidden rounded-full border border-line bg-white/70 px-3 py-1 text-xs font-medium text-muted xl:inline">Guided demo, made-up data</span>
-          <div className="flex flex-1 justify-center">
-            <div className="hidden w-full max-w-sm items-center gap-1 md:flex" aria-hidden>
-              {STEPS.map((s, i) => (
-                <span key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < index || step === "done" ? "bg-ink" : i === index ? "bg-accent" : "bg-ink/10"}`} />
-              ))}
-            </div>
+    <div className="relative flex h-dvh flex-col overflow-hidden bg-white">
+      <header className="relative flex h-16 shrink-0 items-center gap-3 px-4 sm:h-[4.5rem] sm:px-6">
+        <Link href="/demo" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
+          <Logo height={18} markClass="text-accent" />
+        </Link>
+        <span className="hidden rounded-full bg-paper px-3 py-1 text-xs font-medium text-muted xl:inline">Guided demo, made-up data</span>
+        <div className="flex flex-1 justify-center">
+          <div className="hidden w-full max-w-sm items-center gap-1 md:flex" aria-hidden>
+            {STEPS.map((s, i) => (
+              <span key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < index || step === "done" ? "bg-ink" : i === index ? "bg-accent" : "bg-ink/10"}`} />
+            ))}
           </div>
-          <span className="hidden text-sm text-muted md:inline">{counter}</span>
-          <Link href="/demo" className="pill-btn pill-ghost min-h-10 px-4">
-            Leave
-          </Link>
-        </header>
-
-        <div className="relative flex min-h-0 flex-1 gap-3 px-1.5 pb-1.5 sm:px-3 sm:pb-3 lg:gap-4">
-          {/* Guide, wide screens: the narrator, in the dark */}
-          <aside aria-label="Guide" className="relative isolate hidden w-[23rem] shrink-0 flex-col overflow-hidden rounded-[24px] bg-ink text-paper lg:flex xl:w-[25rem]">
-            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 opacity-45 [mask-image:radial-gradient(90%_80%_at_50%_100%,#000_10%,transparent_75%)]">
-              <div className="stripes-warm drift glow-breathe h-full w-full" />
-            </div>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-7">
-              <GuideCard
-                counter={counter}
-                step={current}
-                done={step === "done"}
-                move={moveText}
-                action={guideAction}
-                proofTime={proofTime}
-                onReplay={replay}
-                error={error}
-              />
-              <StepList index={index} finished={step === "done"} />
-            </div>
-          </aside>
-
-          {/* The app, in its own window */}
-          <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-line-soft bg-white shadow-[0_30px_70px_-45px_rgba(120,45,18,0.5)] sm:rounded-[24px]">
-            <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4 text-sm sm:px-6">
-              <BrandMark size={18} className="text-accent" />
-              <span className="hidden whitespace-nowrap font-medium sm:inline">Brightpath Tutors</span>
-              <Icon name="chevron" size={14} className="hidden text-stone sm:block" />
-              <span className="truncate text-muted">{crumb[view]}</span>
-              {discovery && (
-                <span key={w.release} className="pop-in ml-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-xs">
-                  <span className="hidden text-muted sm:inline">Live version</span>
-                  <span className="hash text-ink">{fingerprintOf(w.release)}</span>
-                </span>
-              )}
-            </div>
-            <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-72 pt-7 sm:px-8 sm:pt-9 lg:pb-14">
-              <div key={view} className="fade-in">{canvas}</div>
-            </div>
-          </main>
         </div>
+        <span className="hidden text-sm text-muted md:inline">{counter}</span>
+        <Link href="/demo" className="pill-btn pill-ghost min-h-10 px-4">
+          Leave
+        </Link>
+      </header>
+
+      <div className="relative flex min-h-0 flex-1 gap-3 px-2 pb-2 sm:px-4 sm:pb-4 lg:gap-4">
+        {/* Guide, wide screens: the narrator, in the dark */}
+        <aside aria-label="Guide" className="relative isolate hidden w-[23rem] shrink-0 flex-col overflow-hidden rounded-[26px] bg-ink text-paper lg:flex xl:w-[25rem]">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 opacity-45 [mask-image:radial-gradient(90%_80%_at_50%_100%,#000_10%,transparent_75%)]">
+            <div className="stripes-warm drift glow-breathe h-full w-full" />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-7">
+            <GuideCard
+              counter={counter}
+              step={current}
+              done={step === "done"}
+              move={moveText}
+              action={guideAction}
+              proofTime={proofTime}
+              onReplay={replay}
+              error={error}
+            />
+            <StepList index={index} finished={step === "done"} />
+          </div>
+        </aside>
+
+        {/* The app, in its own window, on the same white */}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-line-soft bg-white sm:rounded-[26px]">
+          <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4 text-sm sm:px-6">
+            <BrandMark size={18} className="text-accent" />
+            <span className="hidden whitespace-nowrap font-medium sm:inline">Brightpath Tutors</span>
+            <Icon name="chevron" size={14} className="hidden text-stone sm:block" />
+            <span className="truncate text-muted">{crumb[view]}</span>
+            {discovery && (
+              <span key={w.release} className="pop-in ml-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-xs">
+                <span className="hidden text-muted sm:inline">Live version</span>
+                <span className="hash text-ink">{fingerprintOf(w.release)}</span>
+              </span>
+            )}
+          </div>
+          <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-72 pt-7 sm:px-8 sm:pt-9 lg:pb-14">
+            <div key={view} className="fade-in">{canvas}</div>
+          </div>
+        </main>
       </div>
 
       {/* Guide, phones: a dark sheet that stays out of the way */}
@@ -423,7 +416,7 @@ export function Tour() {
                 </p>
               )}
               {guideAction && (
-                <button type="button" onClick={guideAction.run} className="pill-btn pill-accent group mt-3 w-full justify-between pl-5 pr-2">
+                <button type="button" onClick={guideAction.run} className="pill-btn pill-accent group mt-3 w-full justify-between pl-5">
                   {guideAction.label}
                   <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
                 </button>
@@ -519,7 +512,7 @@ function GuideCard({
               </p>
               {action && (
                 <>
-                  <button type="button" onClick={action.run} className="pill-btn pill-accent group tour-target mt-4 w-full justify-between pl-5 pr-2">
+                  <button type="button" onClick={action.run} className="pill-btn pill-accent group tour-target mt-4 w-full justify-between pl-5">
                     {action.label}
                     <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
                   </button>

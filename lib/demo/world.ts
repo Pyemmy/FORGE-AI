@@ -84,7 +84,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 export class DemoError extends Error {}
 
-// ---- AI stand-ins: the text Claude would write, fixed for the demo ----
+// ---- AI stand-ins: the text FORGE AI would write, fixed for the demo ----
 
 const DRAFTS: Omit<Rule, "id" | "project_id" | "approved" | "position">[] = [
   { plain_text: "Nobody can see children's records without signing in", kind: "no_anonymous_read", table_name: "children", owner_column: "", actor_label: "", other_label: "", allowed_roles: [], assumption: "" },

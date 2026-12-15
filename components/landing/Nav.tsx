@@ -76,7 +76,7 @@ export function Nav() {
         </ul>
         <Link href="/demo/tour" className="pill-btn pill-accent group ml-auto min-h-[2.75rem] pr-2 md:ml-0">
           Try the demo
-          <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
+          <span className="nub h-7 w-7 bg-white/20"><Icon name="arrow" size={15} /></span>
         </Link>
         <span aria-hidden className="absolute inset-x-6 bottom-0 h-[2px] origin-left rounded-full bg-accent/80" style={{ transform: `scaleX(${progress})` }} />
       </nav>
