@@ -1,9 +1,11 @@
 import "server-only";
 
-function required(name: string): string {
-  const value = process.env[name];
-  if (!value) throw new Error(`Missing environment variable ${name}. See .env.example.`);
-  return value;
+function required(name: string, ...fallbacks: string[]): string {
+  for (const key of [name, ...fallbacks]) {
+    const value = process.env[key];
+    if (value) return value;
+  }
+  throw new Error(`Missing environment variable ${name}. See .env.example.`);
 }
 
 export const env = {
@@ -11,10 +13,11 @@ export const env = {
     return required("ANTHROPIC_API_KEY");
   },
   get forgeSupabaseUrl() {
-    return required("FORGE_SUPABASE_URL");
+    // Fallbacks are the names Vercel's Supabase integration sets, so connecting it there is enough.
+    return required("FORGE_SUPABASE_URL", "SUPABASE_URL");
   },
   get forgeServiceRoleKey() {
-    return required("FORGE_SUPABASE_SERVICE_ROLE_KEY");
+    return required("FORGE_SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY");
   },
   get encryptionKey() {
     return required("FORGE_ENCRYPTION_KEY");

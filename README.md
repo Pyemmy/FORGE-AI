@@ -8,7 +8,7 @@ Screens from a local run are in `docs/screens/`.
 
 ## Run it
 
-1. Create a Supabase project for FORGE itself. Run `supabase/migrations/20261215000000_forge_schema.sql` in its SQL editor.
+1. Create a Supabase project for FORGE itself, either at supabase.com or from Vercel (project → Storage → Supabase), which also adds its keys to Vercel. Run `supabase/migrations/20261215000000_forge_schema.sql` in its SQL editor.
 2. Copy `.env.example` to `.env.local` and fill it in. Generate the encryption key with `openssl rand -hex 32`. Every variable is server-only.
 3. Install and start:
 
