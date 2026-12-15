@@ -37,12 +37,15 @@ export async function getResults(runId: string): Promise<Result[]> {
 }
 
 export async function getProofForRun(runId: string): Promise<Proof | null> {
-  const { data } = await db().from("proofs").select("*").eq("run_id", runId).maybeSingle<Proof>();
+  const { data, error } = await db().from("proofs").select("*").eq("run_id", runId).maybeSingle<Proof>();
+  if (error) throw new Error(`Proof: ${error.message}`);
   return data ?? null;
 }
 
 export async function getProofBySlug(slug: string): Promise<Proof | null> {
-  const { data } = await db().from("proofs").select("*").eq("slug", slug).maybeSingle<Proof>();
+  const { data, error } = await db().from("proofs").select("*").eq("slug", slug).maybeSingle<Proof>();
+  // A database failure must show as an error, never as "this link doesn't exist".
+  if (error) throw new Error(`Proof: ${error.message}`);
   return data ?? null;
 }
 
