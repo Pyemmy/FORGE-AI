@@ -31,7 +31,7 @@ export const STEPS: Step[] = [
     title: "FORGE reads the live app",
     body: "It opens the published app the way any visitor's browser does. No database password, no access to Lovable.",
     move: "Wait a moment, then open the rulebook.",
-    under: "It hashes the sorted list of asset files into a 10-character release fingerprint, finds the Supabase address and public key in the code, and scans every file for secret keys.",
+    under: "It hashes the sorted list of the app's files into a 10-character version ID (the release fingerprint), finds the Supabase address and public key in the code, and scans every file for secret keys.",
   },
   {
     id: "draft",
@@ -49,40 +49,40 @@ export const STEPS: Step[] = [
   {
     id: "run",
     title: "Run the checks",
-    body: "FORGE signs in as three test accounts and asks the live app for data each one shouldn't see. Watch the rules tick through.",
+    body: "FORGE signs in as three pretend users and asks the live app for data each one shouldn't see. Watch the rules tick through.",
     move: "Press Run 6 checks.",
     under: "One fresh client per account. Every request only reads. A rule with no data to compare is marked Not tested, never passed.",
   },
   {
     id: "failed",
-    title: "A rule failed",
+    title: "A rule broke",
     body: "Signed in as a parent, FORGE could read tutor notes, including one about another family's child. That's the kind of hole clients never see until it's too late.",
-    move: "Open the failed rule and copy the fix prompt.",
-    under: "Claude reads the masked evidence and writes the impact and the fix prompt. It describes only what the evidence shows.",
+    move: "Open the broken rule and copy the message for Lovable.",
+    under: "Claude reads the masked evidence and writes what it means and the message for Lovable. It describes only what the evidence shows.",
   },
   {
     id: "fix",
     title: "Fix it, then check again",
-    body: "In real life you paste the prompt into Lovable and it changes the database rule. Here, the button below does that for Brightpath.",
+    body: "In real life you paste the message into Lovable and it changes the database rule. Here, the button below does that for Brightpath.",
     move: "Apply the fix, then run the checks again.",
   },
   {
     id: "issue",
     title: "Issue the Proof Passport",
-    body: "Every rule held. Now FORGE can issue a Passport: one link the client opens on their phone, tied to this exact release.",
+    body: "Every rule held. Now FORGE can issue a Passport: one link the client opens on their phone, tied to this exact version.",
     move: "Press Issue the Proof Passport.",
   },
   {
     id: "release",
     title: "Two weeks later",
     body: "You ship a messaging feature for Brightpath. The update quietly reopens the tutor notes hole. Nobody notices. Except the Passport.",
-    move: "Publish the new release from Lovable.",
-    under: "New build, new asset names, new fingerprint. The Passport compares the live app's fingerprint with the one it proved, every time it opens.",
+    move: "Publish the update from Lovable.",
+    under: "New build, new file names, new version ID. Every time it opens, the Passport compares the live app's version ID with the one it proved.",
   },
   {
     id: "reverify",
-    title: "Re-verify the release",
-    body: "The Passport says Out of date: it won't vouch for code nobody tested. Re-verify runs every approved rule against the new release.",
+    title: "Re-verify the new version",
+    body: "The Passport says Out of date: it won't vouch for a version nobody tested. Re-verify runs every approved rule against the new version.",
     move: "Press Re-verify on the Passport.",
   },
 ];
@@ -90,6 +90,6 @@ export const STEPS: Step[] = [
 export const LAST: Step = {
   id: "done",
   title: "That's FORGE",
-  body: "The Passport caught the regression and told the client which rule broke. Apply the fix again, re-verify, and a new proof is issued for the new release.",
+  body: "The Passport caught the slip and told the client which rule broke. Apply the fix again, re-verify, and a new proof is issued for the new version.",
   move: "",
 };

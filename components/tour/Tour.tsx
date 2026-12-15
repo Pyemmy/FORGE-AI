@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Logo } from "@/components/Brand";
+import { BrandMark, Logo } from "@/components/Brand";
 import { Icon } from "@/components/marks";
+import { ForgeBackdrop, GlowCard } from "@/components/landing/pieces";
 import { DEMO_APP } from "@/lib/demo/app";
 import { fingerprintOf, liveStatusFor, rulesOf, runPayload } from "@/lib/demo/world";
 import type { Project, Proof, Result, Rule, Run } from "@/lib/types";
@@ -62,6 +63,8 @@ export function Tour() {
     live?.status === "broken" && live.brokenRun
       ? w.results.filter((r) => r.run_id === live.brokenRun?.id && r.outcome === "fail").map((r) => r.rule_id)
       : [];
+  const accounts = projectId ? w.accounts.filter((a) => a.project_id === projectId) : [];
+  const proofOutcomes = new Map(proof ? w.results.filter((r) => r.run_id === proof.run_id).map((r) => [r.rule_id, r.outcome] as const) : []);
   const result = resultId ? results.find((r) => r.id === resultId) ?? null : null;
   const resultRule = result ? rules.find((r) => r.id === result.rule_id) ?? null : null;
 
@@ -247,33 +250,40 @@ export function Tour() {
   // ---- The guide's own buttons (things that happen outside FORGE) ----
   const guideAction =
     step === "meet" ? { label: "Start the demo", run: start, note: "" }
-    : step === "fix" && !fixApplied ? { label: "Apply the fix in Lovable", run: applyFix, note: "Outside FORGE: this stands in for pasting the prompt into Lovable." }
-    : step === "release" ? { label: "Publish the new release", run: publish, note: "Outside FORGE: this stands in for publishing from Lovable." }
+    : step === "fix" && !fixApplied ? { label: "Apply the fix in Lovable", run: applyFix, note: "Outside FORGE: this stands in for pasting the message into Lovable." }
+    : step === "release" ? { label: "Publish the update", run: publish, note: "Outside FORGE: this stands in for publishing from Lovable." }
     : null;
 
   const proofTime = clock.start && clock.proof ? clock.proof - clock.start : null;
+  const moveText = fixApplied && step === "fix" ? "Now run the checks again." : current.move;
 
   // ---- Canvas ----
   const rerunFooter =
     step === "fix" ? (
-      <div className="rounded-[20px] bg-sheet p-5 sm:p-6">
-        <p className="font-semibold">{fixApplied ? "The fix is live in Brightpath" : "Waiting for the fix"}</p>
-        <p className="mt-1 text-muted">{fixApplied ? "Run every approved rule again on the same release." : "Use the guide to apply the fix in Lovable first."}</p>
-        <button type="button" disabled={!fixApplied || busy === "rerun"} onClick={() => void startRun("rerun")} className={`btn btn-accent mt-4 h-12 rounded-xl px-6 ${target === "rerun" ? "tour-target" : ""}`}>
-          <Icon name="refresh" size={16} /> {busy === "rerun" ? "Fingerprinting the release…" : "Run the checks again"}
+      <div className="rounded-[22px] bg-paper p-5 sm:p-6">
+        <p className="text-lg font-semibold">{fixApplied ? "The fix is live in Brightpath" : "Waiting for the fix"}</p>
+        <p className="mt-1 text-muted">{fixApplied ? "Check every approved rule again on the same version." : "Use the guide to apply the fix in Lovable first."}</p>
+        <button
+          type="button"
+          disabled={!fixApplied || busy === "rerun"}
+          onClick={() => void startRun("rerun")}
+          className={`pill-btn pill-accent mt-4 ${target === "rerun" ? "tour-target" : ""}`}
+        >
+          <Icon name="refresh" size={16} className={busy === "rerun" ? "spin" : ""} /> {busy === "rerun" ? "Reading the live version…" : "Run the checks again"}
         </button>
       </div>
     ) : null;
 
   const issueFooter =
     step === "issue" && run?.status === "passed" ? (
-      <div className="pop-in rounded-[20px] bg-sheet p-5 sm:p-6">
-        <p className="text-[1.35rem] font-semibold">Every approved rule held</p>
-        <p className="mt-1 text-muted">Issue the Passport under your name. It covers release <span className="hash text-ink">{run.release_fingerprint}</span> only.</p>
+      <div className="pop-in rounded-[22px] bg-pass-soft p-5 sm:p-6">
+        <p className="headline text-[1.6rem]">Every approved rule held</p>
+        <p className="mt-2 text-ink/80">Issue the Passport under your name. It covers version <span className="hash text-ink">{run.release_fingerprint}</span> only.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="input flex w-auto min-w-48 items-center">{form.freelancer}</span>
-          <button type="button" onClick={() => void issue()} disabled={busy === "issue"} className={`btn btn-accent h-12 rounded-xl px-6 ${target === "issue" ? "tour-target" : ""}`}>
+          <span className="inline-flex min-h-12 items-center rounded-full bg-white px-5 text-sm font-medium">{form.freelancer}</span>
+          <button type="button" onClick={() => void issue()} disabled={busy === "issue"} className={`pill-btn pill-accent group pr-2 ${target === "issue" ? "tour-target" : ""}`}>
             {busy === "issue" ? "Issuing…" : "Issue the Proof Passport"}
+            <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
           </button>
         </div>
       </div>
@@ -297,107 +307,128 @@ export function Tour() {
         target={target}
       />
     );
-  else if (view === "run" && run) canvas = <RunView run={run} rules={rules} results={results} onOpen={(r) => { setResultId(r.id); setView("result"); }} footer={rerunFooter ?? issueFooter} target={target} />;
+  else if (view === "run" && run)
+    canvas = <RunView run={run} rules={rules} results={results} accounts={accounts} onOpen={(r) => { setResultId(r.id); setView("result"); }} footer={rerunFooter ?? issueFooter} target={target} />;
   else if (view === "result" && result && resultRule)
     canvas = <ResultView rule={resultRule} result={result} onBack={() => setView("run")} onCopy={() => void copy()} copied={copied} footer={rerunFooter} target={target} />;
   else if (view === "passport" && proof && live)
-    canvas = <PassportScreen proof={proof} live={live} rules={rules} brokenRuleIds={brokenRuleIds} checking={checking || busy === "reverify"} onReverify={() => void reverify()} target={target} />;
+    canvas = (
+      <PassportScreen
+        proof={proof}
+        live={live}
+        rules={rules}
+        outcomes={proofOutcomes}
+        brokenRuleIds={brokenRuleIds}
+        checking={checking || busy === "reverify"}
+        onReverify={() => void reverify()}
+        target={target}
+      />
+    );
 
-  const crumb: Record<View, string> = { intro: "New client", form: "Add a client app", discover: "Reading the app", rulebook: "Rulebook", run: "Run", result: "Result", passport: "Proof Passport" };
+  const crumb: Record<View, string> = { intro: "New client", form: "Add a client app", discover: "Reading the app", rulebook: "Rulebook", run: "Checks", result: "A rule that broke", passport: "Proof Passport" };
+  const counter = step === "done" ? "Finished" : `Step ${index + 1} of ${STEPS.length}`;
 
   return (
-    <div className="flex h-dvh flex-col bg-paper">
-      {/* Top bar */}
-      <header className="flex h-16 shrink-0 items-center gap-4 border-b border-line-soft px-4 sm:px-6">
-        <Link href="/demo" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
-          <Logo height={17} markClass="text-accent" />
-        </Link>
-        <span className="hidden text-sm text-muted sm:inline">Guided demo with sample data</span>
-        <div className="mx-auto hidden max-w-md flex-1 items-center gap-1 md:flex" aria-hidden>
-          {STEPS.map((s, i) => (
-            <span key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < index || step === "done" ? "bg-ink" : i === index ? "bg-accent" : "bg-line"}`} />
-          ))}
+    <div className="relative h-dvh overflow-hidden">
+      <ForgeBackdrop />
+
+      {/* The frame, like the landing page */}
+      <div className="absolute inset-1.5 flex flex-col overflow-hidden rounded-[22px] bg-paper sm:inset-3 sm:rounded-[30px] lg:inset-4">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(55%_100%_at_75%_0%,rgba(245,213,203,0.75),rgba(245,213,203,0))]" />
+
+        <header className="relative flex h-16 shrink-0 items-center gap-3 px-4 sm:h-[4.5rem] sm:px-5">
+          <Link href="/demo" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
+            <Logo height={18} markClass="text-accent" />
+          </Link>
+          <span className="hidden rounded-full border border-line bg-white/70 px-3 py-1 text-xs font-medium text-muted xl:inline">Guided demo, made-up data</span>
+          <div className="flex flex-1 justify-center">
+            <div className="hidden w-full max-w-sm items-center gap-1 md:flex" aria-hidden>
+              {STEPS.map((s, i) => (
+                <span key={s.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${i < index || step === "done" ? "bg-ink" : i === index ? "bg-accent" : "bg-ink/10"}`} />
+              ))}
+            </div>
+          </div>
+          <span className="hidden text-sm text-muted md:inline">{counter}</span>
+          <Link href="/demo" className="pill-btn pill-ghost min-h-10 px-4">
+            Leave
+          </Link>
+        </header>
+
+        <div className="relative flex min-h-0 flex-1 gap-3 px-1.5 pb-1.5 sm:px-3 sm:pb-3 lg:gap-4">
+          {/* Guide, wide screens: the narrator, in the dark */}
+          <aside aria-label="Guide" className="relative isolate hidden w-[23rem] shrink-0 flex-col overflow-hidden rounded-[24px] bg-ink text-paper lg:flex xl:w-[25rem]">
+            <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 opacity-45 [mask-image:radial-gradient(90%_80%_at_50%_100%,#000_10%,transparent_75%)]">
+              <div className="stripes-warm drift glow-breathe h-full w-full" />
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-7">
+              <GuideCard
+                counter={counter}
+                step={current}
+                done={step === "done"}
+                move={moveText}
+                action={guideAction}
+                proofTime={proofTime}
+                onReplay={replay}
+                error={error}
+              />
+              <StepList index={index} finished={step === "done"} />
+            </div>
+          </aside>
+
+          {/* The app, in its own window */}
+          <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[20px] border border-line-soft bg-white shadow-[0_30px_70px_-45px_rgba(120,45,18,0.5)] sm:rounded-[24px]">
+            <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line-soft px-4 text-sm sm:px-6">
+              <BrandMark size={18} className="text-accent" />
+              <span className="hidden whitespace-nowrap font-medium sm:inline">Brightpath Tutors</span>
+              <Icon name="chevron" size={14} className="hidden text-stone sm:block" />
+              <span className="truncate text-muted">{crumb[view]}</span>
+              {discovery && (
+                <span key={w.release} className="pop-in ml-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-xs">
+                  <span className="hidden text-muted sm:inline">Live version</span>
+                  <span className="hash text-ink">{fingerprintOf(w.release)}</span>
+                </span>
+              )}
+            </div>
+            <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-72 pt-7 sm:px-8 sm:pt-9 lg:pb-14">
+              <div key={view} className="fade-in">{canvas}</div>
+            </div>
+          </main>
         </div>
-        <Link href="/demo" className="btn btn-quiet ml-auto rounded-xl text-sm md:ml-0">
-          Leave
-        </Link>
-      </header>
-
-      <div className="flex min-h-0 flex-1">
-        {/* Guide, desktop */}
-        <aside aria-label="Guide" className="hidden w-[25rem] shrink-0 flex-col overflow-y-auto border-r border-line-soft px-7 py-8 lg:flex">
-          <GuideCard
-            stepIndex={index}
-            step={current}
-            done={step === "done"}
-            action={guideAction}
-            proofTime={proofTime}
-            onReplay={replay}
-            error={error}
-            fixApplied={fixApplied}
-          />
-          <ol className="mt-auto grid gap-0.5 pt-10" aria-label="All steps">
-            {STEPS.map((s, i) => {
-              const done = i < index || step === "done";
-              const on = s.id === step;
-              return (
-                <li key={s.id} aria-current={on ? "step" : undefined} className={`flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm ${on ? "bg-sheet font-medium text-ink" : done ? "text-ink/70" : "text-muted"}`}>
-                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.7rem] ${done ? "bg-ink text-paper" : on ? "bg-accent text-white" : "border border-line"}`}>
-                    {done ? <Icon name="check" size={12} /> : i + 1}
-                  </span>
-                  {s.title}
-                </li>
-              );
-            })}
-          </ol>
-        </aside>
-
-        {/* The app */}
-        <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-12 shrink-0 items-center gap-3 border-b border-line-soft bg-paper-2/60 px-4 text-sm sm:px-8">
-            <span className="hidden whitespace-nowrap font-medium sm:inline">Brightpath Tutors</span>
-            <span aria-hidden className="hidden text-stone sm:inline">/</span>
-            <span className="whitespace-nowrap text-muted">{crumb[view]}</span>
-            {discovery && (
-              <span className="ml-auto flex items-center gap-2 text-xs text-muted">
-                <span className="hidden sm:inline">Live release</span>
-                <span key={w.release} className="hash fade-in rounded-md bg-sheet px-2 py-1 text-ink">{fingerprintOf(w.release)}</span>
-              </span>
-            )}
-          </div>
-          <div ref={canvasRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-64 pt-8 sm:px-8 sm:pt-10 lg:pb-16">
-            <div key={view} className="fade-in">{canvas}</div>
-          </div>
-        </main>
       </div>
 
-      {/* Guide, phone: a sheet that stays out of the way */}
-      <aside aria-label="Guide" className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
-        <div className="mx-2 mb-2 rounded-[24px] border border-line bg-sheet px-5 pb-5 pt-3 shadow-[0_-12px_40px_-20px_rgba(17,18,20,0.45)]">
+      {/* Guide, phones: a dark sheet that stays out of the way */}
+      <aside aria-label="Guide" className="fixed inset-x-3 bottom-3 z-40 sm:inset-x-5 sm:bottom-5 lg:hidden">
+        <div className="relative isolate overflow-hidden rounded-[22px] bg-ink px-5 pb-5 pt-2.5 text-paper shadow-[0_-12px_40px_-14px_rgba(17,18,20,0.55)]">
+          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-full opacity-35 [mask-image:radial-gradient(90%_90%_at_50%_100%,#000_10%,transparent_75%)]">
+            <div className="stripes-warm drift h-full w-full" />
+          </div>
           <button type="button" onClick={() => setSheetOpen(!sheetOpen)} aria-expanded={sheetOpen} className="flex min-h-11 w-full items-center gap-3 text-left">
-            <span className="text-xs font-medium text-muted">{step === "done" ? "Finished" : `Step ${index + 1} of ${STEPS.length}`}</span>
-            <span className="ml-auto text-xs font-medium text-ink">{sheetOpen ? "Less" : "More"}</span>
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-paper/75">
+              <span className={`h-1.5 w-1.5 rounded-full ${step === "done" ? "bg-board-pass" : "bg-accent"}`} /> {counter}
+            </span>
+            <span className="ml-auto text-xs font-medium text-paper/80">{sheetOpen ? "Less" : "More"}</span>
             <Icon name="chevron" size={15} className={`transition-transform duration-200 ${sheetOpen ? "rotate-90" : "-rotate-90"}`} />
           </button>
-          <p className="text-lg font-semibold leading-snug">{current.title}</p>
+          <p className="headline text-[1.4rem] text-white">{current.title}</p>
           <div className="disclose" data-open={sheetOpen} inert={!sheetOpen}>
-            <div><p className="pt-2 text-sm text-muted">{current.body}</p></div>
+            <div><p className="pt-2 text-sm leading-relaxed text-paper/75">{current.body}</p></div>
           </div>
           {step === "done" ? (
             <Finish proofTime={proofTime} onReplay={replay} compact />
           ) : (
             <>
               {current.move && (
-                <p className="mt-2 flex items-start gap-2 text-sm font-medium">
-                  <Icon name="arrow" size={16} className="mt-0.5 text-accent" /> {fixApplied && step === "fix" ? "Now run the checks again." : current.move}
+                <p className="mt-2.5 flex items-start gap-2 text-sm font-medium text-white">
+                  <Icon name="arrow" size={16} className="mt-0.5 shrink-0 text-[#f08a63]" /> {moveText}
                 </p>
               )}
               {guideAction && (
-                <button type="button" onClick={guideAction.run} className="btn btn-accent mt-3 h-12 w-full rounded-xl">
+                <button type="button" onClick={guideAction.run} className="pill-btn pill-accent group mt-3 w-full justify-between pl-5 pr-2">
                   {guideAction.label}
+                  <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
                 </button>
               )}
-              {error && <p role="alert" className="mt-2 text-sm text-fail">{error}</p>}
+              {error && <p role="alert" className="mt-2 text-sm text-[#ffb4a6]">{error}</p>}
             </>
           )}
         </div>
@@ -414,62 +445,97 @@ function safe<T>(fn: () => T): T | null {
   }
 }
 
+/** Where the visitor is: finished steps fold into one line, and only the next few are listed. */
+function StepList({ index, finished }: { index: number; finished: boolean }) {
+  const doneCount = finished ? STEPS.length : index;
+  const upcoming = finished ? [] : STEPS.slice(index + 1, index + 4);
+  const more = finished ? 0 : Math.max(0, STEPS.length - (index + 4));
+  const row = "flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm";
+  const dot = "grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.68rem]";
+  return (
+    <ol className="mt-auto grid gap-0.5 pt-10" aria-label="Steps">
+      {doneCount > 0 && (
+        <li className={`${row} text-paper/80`}>
+          <span className={`${dot} bg-white/15 text-white`}><Icon name="check" size={12} /></span>
+          {finished ? `All ${STEPS.length} steps done` : doneCount === 1 ? "1 step done" : `${doneCount} steps done`}
+        </li>
+      )}
+      {!finished && STEPS[index] && (
+        <li aria-current="step" className={`${row} bg-white/10 font-medium text-white`}>
+          <span className={`${dot} bg-accent text-white`}>{index + 1}</span>
+          {STEPS[index].title}
+        </li>
+      )}
+      {upcoming.map((s, i) => (
+        <li key={s.id} className={`${row} text-paper/60`}>
+          <span className={`${dot} border border-white/25`}>{index + i + 2}</span>
+          {s.title}
+        </li>
+      ))}
+      {more > 0 && <li className="px-2.5 py-1 pl-[2.6rem] text-xs text-paper/60">and {more} more</li>}
+    </ol>
+  );
+}
+
 function GuideCard({
-  stepIndex,
+  counter,
   step,
   done,
+  move,
   action,
   proofTime,
   onReplay,
   error,
-  fixApplied,
 }: {
-  stepIndex: number;
+  counter: string;
   step: { id: StepId; title: string; body: string; move: string; under?: string };
   done: boolean;
+  move: string;
   action: { label: string; run: () => void; note: string } | null;
   proofTime: number | null;
   onReplay: () => void;
   error: string;
-  fixApplied: boolean;
 }) {
   const [under, setUnder] = useState(false);
   useEffect(() => setUnder(false), [step.id]);
   return (
     <div key={step.id} className="rise-in" aria-live="polite">
-      <p className="text-sm font-medium text-muted">{done ? "Finished" : `Step ${stepIndex + 1} of ${STEPS.length}`}</p>
-      <h1 className="mt-2 text-[2.1rem] leading-[1.05]">{step.title}</h1>
-      <p className="mt-4 text-[1.05rem] leading-relaxed text-ink/80">{step.body}</p>
+      <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-paper/80">
+        <span className={`h-1.5 w-1.5 rounded-full ${done ? "bg-board-pass" : "bg-accent"}`} /> {counter}
+      </p>
+      <h1 className="headline mt-5 text-[2.3rem] text-white">{step.title}</h1>
+      <p className="mt-4 text-[1.02rem] leading-relaxed text-paper/75">{step.body}</p>
 
       {done ? (
         <Finish proofTime={proofTime} onReplay={onReplay} />
       ) : (
         <>
           {step.move && (
-            <div className="mt-6 rounded-2xl bg-sheet p-4">
-              <p className="text-xs font-medium text-muted">Your move</p>
-              <p className="mt-1 flex items-start gap-2 font-medium">
-                <Icon name="arrow" size={17} className="mt-0.5 text-accent" />
-                {fixApplied && step.id === "fix" ? "Now run the checks again." : step.move}
+            <div className="mt-7 rounded-[20px] border border-white/10 bg-white/[0.06] p-4">
+              <p className="text-xs font-medium text-paper/60">Your move</p>
+              <p className="mt-1.5 flex items-start gap-2 font-medium text-white">
+                <Icon name="arrow" size={17} className="mt-0.5 shrink-0 text-[#f08a63]" />
+                {move}
               </p>
               {action && (
                 <>
-                  <button type="button" onClick={action.run} className="btn btn-accent tour-target mt-4 h-12 w-full rounded-xl">
+                  <button type="button" onClick={action.run} className="pill-btn pill-accent group tour-target mt-4 w-full justify-between pl-5 pr-2">
                     {action.label}
+                    <span className="nub bg-white/20"><Icon name="arrow" size={15} /></span>
                   </button>
-                  {action.note && <p className="mt-2 text-xs text-muted">{action.note}</p>}
+                  {action.note && <p className="mt-2.5 text-xs leading-relaxed text-paper/60">{action.note}</p>}
                 </>
               )}
             </div>
           )}
-          {error && <p role="alert" className="mt-3 text-sm text-fail">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-[#ffb4a6]">{error}</p>}
           {step.under && (
             <div className="mt-4">
-              <button type="button" onClick={() => setUnder(!under)} aria-expanded={under} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+              <button type="button" onClick={() => setUnder(!under)} aria-expanded={under} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-paper/70 hover:text-white">
                 <Icon name="chevron" size={15} className={`transition-transform duration-200 ${under ? "rotate-90" : ""}`} /> What FORGE is doing
               </button>
               <div className="disclose" data-open={under} inert={!under}>
-                <div><p className="pb-1 pl-6 text-sm leading-relaxed text-muted">{step.under}</p></div>
+                <div><p className="pb-1 pl-6 text-sm leading-relaxed text-paper/65">{step.under}</p></div>
               </div>
             </div>
           )}
@@ -485,16 +551,16 @@ function Finish({ proofTime, onReplay, compact = false }: { proofTime: number | 
   return (
     <div className={compact ? "mt-3" : "mt-8"}>
       {t && (
-        <div className={`rounded-2xl bg-ink text-paper ${compact ? "px-4 py-3" : "px-5 py-5"}`}>
-          <p className="text-sm text-board-muted">You went from brief to proof in</p>
-          <p className={`display wide mt-1 ${compact ? "text-2xl" : "text-[2.4rem]"}`}>{t}</p>
-        </div>
+        <GlowCard glow={6} className={`rounded-[20px] text-white ${compact ? "px-4 py-3" : "px-5 py-5"}`}>
+          <p className="text-sm text-white">You went from brief to proof in</p>
+          <p className={`headline mt-1.5 ${compact ? "text-[1.7rem]" : "text-[2.6rem]"}`}>{t}</p>
+        </GlowCard>
       )}
-      <div className={`flex flex-wrap gap-2 ${compact ? "mt-3" : "mt-5"}`}>
-        <button type="button" onClick={onReplay} className="btn btn-secondary h-12 flex-1 rounded-xl">
+      <div className={`flex flex-wrap gap-2 ${compact ? "mt-3" : "mt-4"}`}>
+        <button type="button" onClick={onReplay} className="pill-btn pill-glass flex-1">
           <Icon name="refresh" size={16} /> Replay
         </button>
-        <Link href="/demo" className="btn btn-accent h-12 flex-1 rounded-xl">
+        <Link href="/demo" className="pill-btn pill-accent flex-1">
           Back to FORGE AI
         </Link>
       </div>
