@@ -1,6 +1,7 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import { useState } from "react";
-import { Button, ErrorNote, api } from "@/components/ui";
+import { Button, ErrorNote} from "@/components/ui";
 import { Icon } from "@/components/marks";
 import { Section } from "./Section";
 import type { Project, TestAccount } from "@/lib/types";
@@ -24,6 +25,7 @@ export function AccountsSection({
   accounts: TestAccount[];
   onAccounts: (a: TestAccount[]) => void;
 }) {
+  const { api } = useForge();
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

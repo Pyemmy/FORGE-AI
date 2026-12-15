@@ -1,12 +1,15 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, ErrorNote, api } from "@/components/ui";
+import { Button, ErrorNote} from "@/components/ui";
+import { DEMO_APP } from "@/lib/demo/app";
 import type { Project } from "@/lib/types";
 
 const SAMPLE_BRIEF = `Brightpath Tutors needs a parent portal. Parents log in to follow their own child's progress. Tutors keep private notes about each child. Parents must only ever see their own children, and must never see tutor notes. Nobody should see anything without logging in.`;
 
 export function NewProjectForm() {
+  const { api, href, demo } = useForge();
   const router = useRouter();
   const [form, setForm] = useState({ client_name: "", app_url: "", brief: "", freelancer_name: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -27,7 +30,7 @@ export function NewProjectForm() {
         setError("");
         try {
           const { project } = await api<{ project: Project }>("/api/projects", { json: form });
-          router.push(`/projects/${project.id}?new=1`);
+          router.push(href(`/projects/${project.id}?new=1`));
         } catch (err) {
           setError(err instanceof Error ? err.message : "Couldn't add the app.");
           setBusy(false);
@@ -70,7 +73,13 @@ export function NewProjectForm() {
         <div className="flex items-baseline justify-between gap-4">
           <label htmlFor="brief" className="field-label">The client&rsquo;s brief</label>
           {!form.brief && (
-            <button type="button" className="text-sm text-muted underline underline-offset-2 hover:text-ink" onClick={() => setForm({ ...form, brief: SAMPLE_BRIEF })}>
+            <button type="button" className="text-sm text-muted underline underline-offset-2 hover:text-ink" onClick={() =>
+                setForm(
+                  demo
+                    ? { client_name: form.client_name || DEMO_APP.client, freelancer_name: form.freelancer_name || DEMO_APP.freelancer, app_url: form.app_url || DEMO_APP.url, brief: SAMPLE_BRIEF }
+                    : { ...form, brief: SAMPLE_BRIEF },
+                )
+              }>
               Use the Brightpath sample
             </button>
           )}

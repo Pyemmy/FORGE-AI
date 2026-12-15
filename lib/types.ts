@@ -104,6 +104,16 @@ export interface Proof {
   created_at: string;
 }
 
+/** A proof's status, worked out when the Passport opens (CLAUDE.md §7). */
+export interface LiveStatus {
+  status: ProofStatus;
+  reason: string;
+  currentFingerprint: string | null;
+  newerProof: Pick<Proof, "slug" | "release_fingerprint" | "created_at"> | null;
+  brokenRun: Pick<Run, "id" | "started_at" | "finished_at" | "release_fingerprint"> | null;
+  checkedAt: string;
+}
+
 export interface DiscoverResult {
   fingerprint: string;
   assets: string[];

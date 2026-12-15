@@ -15,5 +15,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!p/|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
+  matcher: ["/((?!p/|demo|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
 };

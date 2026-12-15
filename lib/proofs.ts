@@ -1,20 +1,12 @@
 import "server-only";
 import { db, must } from "./db";
 import { randomSlug } from "./crypto";
+import { whyNoProof } from "./living";
 import type { Project, Proof, Result, Run } from "./types";
 
 export class ProofError extends Error {}
 
-/** A proof comes only from a finished run with 0 fail, 0 error and no leaked secrets (CLAUDE.md §7). */
-export function whyNoProof(run: Run, results: Pick<Result, "outcome">[]): string | null {
-  if (run.status === "running") return "The run is still going.";
-  if (run.secrets_findings.length > 0) return "A secret was found in the app's public files. Remove it, publish, and run again.";
-  if (results.some((r) => r.outcome === "fail")) return "At least one rule failed. Fix it and run again.";
-  if (results.some((r) => r.outcome === "error")) return "At least one check couldn't run. Fix the error and run again.";
-  if (run.status !== "passed") return "This run didn't pass.";
-  if (!results.some((r) => r.outcome === "pass")) return "No rule passed, so there's nothing to prove yet.";
-  return null;
-}
+export { whyNoProof };
 
 export async function issueProof(runId: string): Promise<Proof> {
   const run = must(await db().from("runs").select("*").eq("id", runId).single<Run>(), "Run");

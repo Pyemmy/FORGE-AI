@@ -4,8 +4,8 @@ import { CopyButton } from "@/components/ui";
 import { Section } from "./Section";
 import type { Proof, ProjectStatus } from "@/lib/types";
 
-export function ProofSection({ proof, status, reason, origin }: { proof: Proof | null; status: ProjectStatus; reason: string; origin: string }) {
-  const url = proof ? `${origin}/p/${proof.slug}` : "";
+export function ProofSection({ proof, status, reason, origin, base = "" }: { proof: Proof | null; status: ProjectStatus; reason: string; origin: string; base?: string }) {
+  const url = proof ? `${origin}${base}/p/${proof.slug}` : "";
   return (
     <Section id="proof" title="Proof Passport" intro="The page you send the client. It checks the live app every time it opens.">
       {!proof ? (
@@ -17,7 +17,7 @@ export function ProofSection({ proof, status, reason, origin }: { proof: Proof |
             <p className="mt-1 text-muted">{reason}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href={`/p/${proof.slug}`} className="btn btn-primary" target="_blank">
+            <Link href={`${base}/p/${proof.slug}`} className="btn btn-primary" target="_blank">
               Open the Passport
               <Icon name="external" size={16} />
             </Link>

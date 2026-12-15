@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/marks";
+import { useForge } from "@/components/ForgeClient";
 import { DiscoverSection } from "./DiscoverSection";
 import { AccountsSection } from "./AccountsSection";
 import { RulebookSection } from "./RulebookSection";
@@ -66,6 +67,7 @@ export function Workspace({
   proofSlot: ReactNode;
 }) {
   const router = useRouter();
+  const { href } = useForge();
   const [project, setProject] = useState(initialProject);
   const [accounts, setAccounts] = useState(initialAccounts);
   const [rules, setRules] = useState(initialRules);
@@ -82,7 +84,7 @@ export function Workspace({
 
   return (
     <div>
-      <Link href="/" className="link text-sm text-muted">Client apps</Link>
+      <Link href={href("/")} className="link text-sm text-muted">Client apps</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl">{project.client_name}</h1>
       </div>

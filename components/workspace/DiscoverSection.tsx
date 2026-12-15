@@ -1,6 +1,7 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import { useEffect, useRef, useState } from "react";
-import { Button, CopyButton, ErrorNote, api } from "@/components/ui";
+import { Button, CopyButton, ErrorNote} from "@/components/ui";
 import { Icon, Spinner } from "@/components/marks";
 import { Fact, Facts, Section } from "./Section";
 import type { Project, SecretFinding, TableInfo } from "@/lib/types";
@@ -28,6 +29,7 @@ function host(url: string | null) {
 }
 
 function TablesEditor({ project, onSaved }: { project: Project; onSaved: (p: Project) => void }) {
+  const { api } = useForge();
   const [text, setText] = useState(project.tables.map((t) => `${t.name}: ${t.columns.join(", ")}`).join("\n"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +79,7 @@ function TablesEditor({ project, onSaved }: { project: Project; onSaved: (p: Pro
 }
 
 export function DiscoverSection({ project, onProject, autoStart }: { project: Project; onProject: (p: Project) => void; autoStart: boolean }) {
+  const { api } = useForge();
   const [view, setView] = useState<DiscoverView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

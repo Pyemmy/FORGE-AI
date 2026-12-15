@@ -1,8 +1,9 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, CopyButton, ErrorNote, api } from "@/components/ui";
+import { Button, CopyButton, ErrorNote} from "@/components/ui";
 import { Icon, OutcomeMark, Spinner, type IconName } from "@/components/marks";
 import type { Outcome, Project, Proof, Result, Rule, Run } from "@/lib/types";
 
@@ -131,6 +132,7 @@ export function RunBoard({
   rules: Rule[];
   initial: RunPayload;
 }) {
+  const { api, href } = useForge();
   const router = useRouter();
   const [data, setData] = useState<RunPayload>(initial);
   const [revealed, setRevealed] = useState(initial.run.status === "running" ? 0 : initial.results.length);
@@ -201,7 +203,7 @@ export function RunBoard({
     setRerunning(true);
     try {
       const { run: next } = await api<{ run: Run }>(`/api/projects/${project.id}/runs`, { json: { reverify: false } });
-      router.push(`/projects/${project.id}/runs/${next.id}`);
+      router.push(href(`/projects/${project.id}/runs/${next.id}`));
     } catch (e) {
       setPollError(e instanceof Error ? e.message : "Couldn't start the run.");
       setRerunning(false);
@@ -215,7 +217,7 @@ export function RunBoard({
         <div className="mx-auto max-w-[1240px] px-4 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div>
-              <Link href={`/projects/${project.id}`} className="text-sm text-board-muted underline-offset-4 hover:text-board-text hover:underline">
+              <Link href={href(`/projects/${project.id}`)} className="text-sm text-board-muted underline-offset-4 hover:text-board-text hover:underline">
                 {project.client_name}
               </Link>
               <h1 id="board-title" className="mt-3 text-3xl text-white sm:text-4xl" aria-live="polite">{headline}</h1>
@@ -289,8 +291,8 @@ export function RunBoard({
               <h2 className="text-2xl">Proof Passport issued</h2>
               <p className="mt-2 text-muted">For release <span className="hash text-ink">{proof.release_fingerprint}</span>. Send the client this link.</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link href={`/p/${proof.slug}`} target="_blank" className="btn btn-primary">Open the Passport <Icon name="external" size={16} /></Link>
-                <CopyButton text={typeof window !== "undefined" ? `${window.location.origin}/p/${proof.slug}` : `/p/${proof.slug}`} label="Copy the client's link" copiedLabel="Link copied" />
+                <Link href={href(`/p/${proof.slug}`)} target="_blank" className="btn btn-primary">Open the Passport <Icon name="external" size={16} /></Link>
+                <CopyButton text={`${typeof window !== "undefined" ? window.location.origin : ""}${href(`/p/${proof.slug}`)}`} label="Copy the client's link" copiedLabel="Link copied" />
               </div>
             </section>
           ) : data.whyNoProof ? (

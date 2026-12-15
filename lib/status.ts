@@ -1,16 +1,10 @@
 import "server-only";
 import { db } from "./db";
 import { discoverCached } from "./discover";
-import type { Project, Proof, ProofStatus, ProjectStatus, Run } from "./types";
+import { decideLiveStatus } from "./living";
+import type { LiveStatus, Project, Proof, ProjectStatus, Run } from "./types";
 
-export interface LiveStatus {
-  status: ProofStatus;
-  reason: string;
-  currentFingerprint: string | null;
-  newerProof: Pick<Proof, "slug" | "release_fingerprint" | "created_at"> | null;
-  brokenRun: Pick<Run, "id" | "started_at" | "finished_at" | "release_fingerprint"> | null;
-  checkedAt: string;
-}
+export type { LiveStatus };
 
 /**
  * Living Proof (CLAUDE.md §7), computed on every load.
@@ -54,30 +48,7 @@ export async function proofStatus(proof: Proof, project: Pick<Project, "id" | "a
     .maybeSingle<Pick<Proof, "slug" | "release_fingerprint" | "created_at">>();
   const newerProof = newer.data ?? null;
 
-  if (latest.data && latest.data.status === "failed") {
-    return {
-      status: "broken",
-      reason:
-        current === proof.release_fingerprint
-          ? "A rule failed on this release after the proof was issued."
-          : "A rule failed on the release that's live now.",
-      currentFingerprint: current,
-      newerProof,
-      brokenRun: latest.data,
-      checkedAt,
-    };
-  }
-  if (current !== proof.release_fingerprint) {
-    return {
-      status: "out_of_date",
-      reason: "A new release was published after this proof.",
-      currentFingerprint: current,
-      newerProof,
-      brokenRun: null,
-      checkedAt,
-    };
-  }
-  return { status: "current", reason: "The live app is the release that was tested.", currentFingerprint: current, newerProof, brokenRun: null, checkedAt };
+  return decideLiveStatus(proof, current, latest.data ?? null, newerProof, checkedAt);
 }
 
 export async function projectStatus(project: Pick<Project, "id" | "app_url">): Promise<{ status: ProjectStatus; proof: Proof | null; live: LiveStatus | null }> {

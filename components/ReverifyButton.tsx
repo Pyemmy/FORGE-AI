@@ -1,13 +1,15 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, ErrorNote, api } from "./ui";
+import { Button, ErrorNote } from "./ui";
 import { Icon } from "./marks";
 import type { Run } from "@/lib/types";
 
 // Shown on the Passport only to the freelancer (dashboard session). Runs every approved rule again;
 // if they all hold, a new proof is issued for the live release.
 export function ReverifyButton({ projectId }: { projectId: string }) {
+  const { api } = useForge();
   const router = useRouter();
   const [state, setState] = useState<"idle" | "running">("idle");
   const [error, setError] = useState("");

@@ -1,6 +1,7 @@
 "use client";
+import { useForge } from "@/components/ForgeClient";
 import { useState } from "react";
-import { Button, ErrorNote, api } from "@/components/ui";
+import { Button, ErrorNote} from "@/components/ui";
 import { Icon, Spinner } from "@/components/marks";
 import { Section } from "./Section";
 import { KIND_LABEL, type Project, type Rule, type RuleKind, type TestAccount } from "@/lib/types";
@@ -126,6 +127,7 @@ function RuleRow({
   onSaved: (r: Rule) => void;
   onDeleted: (id: string) => void;
 }) {
+  const { api } = useForge();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Draft>(rule);
   const [busy, setBusy] = useState<"" | "save" | "approve" | "delete">("");
@@ -231,6 +233,7 @@ export function RulebookSection({
   onProject: (p: Project) => void;
   onRules: (r: Rule[]) => void;
 }) {
+  const { api } = useForge();
   const [brief, setBrief] = useState(project.brief);
   const [savingBrief, setSavingBrief] = useState(false);
   const [drafting, setDrafting] = useState(false);
