@@ -447,12 +447,12 @@
   }
 
   /* The word being typed, and the highlight it earns when finished. */
-  .typed { position: relative; display: inline-block; line-height: 1; white-space: nowrap; border-radius: 0.12em; padding: 0.02em 0.06em 0.07em; transition: background-color 500ms var(--ease-out); }
+  .typed { position: relative; display: inline-block; line-height: 1; white-space: nowrap; border-radius: 0.12em; padding: 0.02em 0.06em 0.14em; transition: background-color 500ms var(--ease-out); }
   .typed[data-done="true"] { background-color: var(--color-accent-soft); }
   .caret { display: inline-block; width: 0.06em; height: 0.82em; margin-left: 0.04em; vertical-align: -0.04em; background: currentColor; animation: caret 1s steps(1) infinite; }
   .hl { background: var(--color-accent-soft); border-radius: 0.12em; padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   /* A highlighted word inside a headline: its own box, so it never covers the line above. */
-  .hl-word { display: inline-block; line-height: 1; background: var(--color-accent-soft); border-radius: 0.12em; padding: 0.02em 0.07em 0.07em; }
+  .hl-word { display: inline-block; line-height: 1; background: var(--color-accent-soft); border-radius: 0.12em; padding: 0.02em 0.07em 0.14em; }
 }
 
 @keyframes caret { 50% { opacity: 0; } }
