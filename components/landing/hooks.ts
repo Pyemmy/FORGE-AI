@@ -54,8 +54,9 @@ export function useReducedMotion(): boolean {
  * "through": 0 when its top meets the bottom of the screen, 1 when its bottom leaves the top.
  * "pinned": 0 when its top reaches the top of the screen, 1 when its bottom reaches the bottom
  * (for tall sections with a sticky stage inside).
+ * "tip": how much of the element is above a line 62% down the screen (for a line drawn as you read).
  */
-export function useScrollFrame(ref: RefObject<Element | null>, kind: "through" | "pinned", onFrame: (p: number) => void): void {
+export function useScrollFrame(ref: RefObject<Element | null>, kind: "through" | "pinned" | "tip", onFrame: (p: number) => void): void {
   const cb = useRef(onFrame);
   useEffect(() => {
     cb.current = onFrame;
@@ -71,7 +72,8 @@ export function useScrollFrame(ref: RefObject<Element | null>, kind: "through" |
       const vh = window.innerHeight;
       // Off screen with room to spare: nothing to update.
       if (r.bottom < -vh || r.top > vh * 2) return;
-      const raw = kind === "through" ? (vh - r.top) / (vh + r.height) : -r.top / Math.max(1, r.height - vh);
+      const raw =
+        kind === "through" ? (vh - r.top) / (vh + r.height) : kind === "tip" ? (vh * 0.62 - r.top) / Math.max(1, r.height) : -r.top / Math.max(1, r.height - vh);
       const p = Math.min(1, Math.max(0, raw));
       if (Math.abs(p - last) < 0.001) return;
       last = p;
@@ -92,7 +94,7 @@ export function useScrollFrame(ref: RefObject<Element | null>, kind: "through" |
 }
 
 /** A whole number that follows the scroll (a step, a count of lit words). Re-renders only when it changes. */
-export function useScrollStep(ref: RefObject<Element | null>, kind: "through" | "pinned", toStep: (p: number) => number, onFrame?: (p: number) => void): number {
+export function useScrollStep(ref: RefObject<Element | null>, kind: "through" | "pinned" | "tip", toStep: (p: number) => number, onFrame?: (p: number) => void): number {
   const [step, setStep] = useState(0);
   useScrollFrame(ref, kind, (p) => {
     setStep(toStep(p));
