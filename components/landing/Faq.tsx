@@ -1,7 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useId, useState } from "react";
+import { BrandMark } from "@/components/Brand";
 import { Icon } from "@/components/marks";
+import { Go, Label } from "./ui";
 
 const QA = [
   { q: "Does FORGE change my client's app?", a: "No. It only looks. Nothing is added, changed or deleted." },
@@ -11,44 +12,70 @@ const QA = [
   { q: "Which apps does it work with?", a: "Web apps built with tools like Lovable or Bolt. More are coming." },
 ];
 
+/** Questions as little folders; the answer arrives like a chat reply from FORGE. */
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
   return (
-    <section id="questions" aria-labelledby="faq-title" className="scroll-mt-24 px-5 pt-32 sm:px-8 sm:pt-44">
-      <div className="mx-auto grid max-w-[1180px] gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-24">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="faq-title" className="headline text-[2.6rem] sm:text-[3.6rem]">Questions</h2>
-          <p className="mt-5 text-lg text-muted">Short answers.</p>
-          <Link href="/demo/tour" className="pill-btn pill-ink group mt-8">
-            See it for yourself
-            <span className="nub bg-white/15"><Icon name="arrow" size={14} /></span>
-          </Link>
+    <section id="questions" aria-labelledby="faq-title" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 pt-28 sm:px-8 sm:pt-40">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <Label>Questions</Label>
+          <h2 id="faq-title" className="headline mt-5 text-[2.5rem] sm:text-[3.4rem] lg:text-[3.9rem]">
+            Short
+            <br />
+            answers.
+          </h2>
+          <p className="mt-5 max-w-[22rem] text-[1.05rem] leading-relaxed text-muted">Still curious? The guided demo shows it all in three minutes.</p>
+          <Go href="/demo/tour" className="mt-3 text-rust">
+            Start the guided demo
+          </Go>
         </div>
-        <ul className="border-t border-line">
+
+        <ul className="grid gap-3">
           {QA.map((x, i) => {
             const on = open === i;
+            const id = `${base}-${i}`;
             return (
-              <li key={x.q} className="border-b border-line">
-                <h3 className="m-0">
-                  <button
-                    type="button"
-                    id={`${base}-q${i}`}
-                    aria-expanded={on}
-                    aria-controls={`${base}-a${i}`}
-                    onClick={() => setOpen(on ? null : i)}
-                    className="flex min-h-[5rem] w-full items-center gap-4 text-left text-[1.15rem] font-medium tracking-normal"
-                    style={{ fontStretch: "100%" }}
-                  >
-                    <span className="flex-1">{x.q}</span>
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-300 ${on ? "rotate-45 bg-ink text-paper" : "bg-paper-2 text-ink"}`}>
-                      <Icon name="plus" size={16} />
-                    </span>
-                  </button>
-                </h3>
-                <div id={`${base}-a${i}`} role="region" aria-labelledby={`${base}-q${i}`} className="disclose" data-open={on} inert={!on}>
-                  <div>
-                    <p className="max-w-[52ch] pb-7 pr-14 text-lg text-muted">{x.a}</p>
+              <li key={x.q} className="relative pt-[18px]">
+                <span aria-hidden className="absolute left-0 top-0 h-7 w-[42%] rounded-t-[16px] bg-ink" />
+                <div className="relative rounded-[22px] rounded-tl-none bg-ink p-[5px]">
+                  <div className="rounded-[18px] bg-white">
+                    <h3>
+                      <button
+                        type="button"
+                        aria-expanded={on}
+                        aria-controls={id}
+                        onClick={() => setOpen(on ? null : i)}
+                        className="flex min-h-[4.25rem] w-full items-center gap-4 rounded-[18px] px-5 text-left sm:px-6"
+                      >
+                        <span className="w-8 shrink-0 text-[1.35rem] font-medium tabular-nums tracking-[-0.02em]">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="flex-1 py-3 text-[1rem] font-medium leading-snug sm:text-[1.08rem]">{x.q}</span>
+                        <span
+                          aria-hidden
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            on ? "rotate-45 bg-accent-strong text-white" : "bg-ink text-white"
+                          }`}
+                        >
+                          <Icon name="plus" size={16} />
+                        </span>
+                      </button>
+                    </h3>
+                    <div id={id} className="disclose" data-open={on} inert={!on}>
+                      <div>
+                        <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+                          <div className={`rounded-[16px] border border-accent/45 bg-paper p-4 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${on ? "translate-y-0 opacity-100" : "-translate-y-1 opacity-0"}`}>
+                            <p className="flex items-center gap-2 text-[0.8rem] font-semibold">
+                              <span className="grid h-6 w-6 place-items-center rounded-full bg-ink">
+                                <BrandMark size={11} className="text-accent" />
+                              </span>
+                              FORGE
+                            </p>
+                            <p className="mt-2 text-[0.98rem] leading-relaxed">{x.a}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </li>

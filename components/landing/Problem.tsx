@@ -9,7 +9,7 @@ import { useCountUp, useReducedMotion, useScrollStep, useSeen } from "./hooks";
 export function RuleTicker() {
   const items = [...TICKER, ...TICKER];
   return (
-    <section aria-label="Promises clients ask for" className="pb-4 pt-24 sm:pt-32">
+    <section aria-label="Promises clients ask for" className="pb-4 pt-6 sm:pt-8">
       <p className="px-5 text-center text-[0.95rem] text-muted">The promises clients care about, checked in their own words</p>
       <div className="marquee-wrap mask-x mt-6 overflow-hidden">
         <ul className="marquee flex w-max items-center">
@@ -47,7 +47,7 @@ export function Statement() {
     <section id="problem" aria-label="The problem" className="px-5 pt-28 sm:px-8 sm:pt-44">
       <p ref={ref} className="headline mx-auto max-w-[940px] text-center text-[2rem] leading-[1.14] sm:text-[2.8rem] lg:text-[3.4rem]">
         {STATEMENT.map((x, i) => {
-          const tone = `transition-colors duration-300 ${i < lit ? "text-ink" : "text-[#bdbab2]"}`;
+          const tone = `transition-colors duration-300 ${i < lit ? "text-ink" : "text-[#c5c7c4]"}`;
           if (!x.face) return <span key={i} className={tone}>{`${i ? " " : ""}${x.w}`}</span>;
           const word = x.w.slice(0, -1);
           return (

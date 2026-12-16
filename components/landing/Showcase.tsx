@@ -1,69 +1,69 @@
 "use client";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/marks";
-import { RULES } from "./content";
-import { Seal } from "./pieces";
-import { IPhone, PassView } from "./device";
+import { useInView, useReducedMotion } from "./hooks";
+import { Label } from "./ui";
 
-const REASONS: { icon: IconName; title: string; text: string }[] = [
-  { icon: "check", title: "Real tests decide", text: "A pass means a real check passed. Not an AI guess." },
-  { icon: "eye", title: "It only looks", text: "FORGE never changes anything in your client\u2019s app." },
-  { icon: "dash", title: "Honest about gaps", text: "Anything not tested is listed. Never hidden." },
+const REASONS: { key: string; short: string; icon: IconName; line: string; sub: string }[] = [
+  { key: "tests", short: "Real tests", icon: "check", line: "A pass means a real check passed. Not an AI guess.", sub: "AI writes the promises. Real tests decide if they held." },
+  { key: "looks", short: "Only looks", icon: "eye", line: "FORGE only looks. It never changes your client's app.", sub: "Nothing is added, changed or deleted." },
+  { key: "gaps", short: "Honest gaps", icon: "dash", line: "Anything it couldn't test is listed. Never hidden.", sub: "Your client sees exactly what was checked." },
 ];
 
-/** Three reasons the proof can be believed, one line each. */
+/** Why clients can trust a pass, one reason at a time, in a dark card. */
 export function Trust() {
-  return (
-    <section aria-labelledby="trust-title" className="px-5 pt-32 sm:px-8 sm:pt-44">
-      <div className="mx-auto max-w-[1180px]">
-        <h2 id="trust-title" className="headline mx-auto max-w-[16ch] text-center text-[2.6rem] sm:text-[3.6rem]">Why clients trust it</h2>
-        <ul className="mt-16 grid gap-4 md:grid-cols-3">
-          {REASONS.map((r, i) => (
-            <li key={r.title} className={`rounded-[28px] p-8 sm:p-10 ${i === 1 ? "bg-accent-strong text-white" : "bg-paper"}`}>
-              <span className={`grid h-14 w-14 place-items-center rounded-full ${i === 1 ? "bg-white text-accent-strong" : "bg-white text-ink"}`}>
-                <Icon name={r.icon} size={24} />
-              </span>
-              <h3 className="headline mt-16 text-[1.75rem]">{r.title}</h3>
-              <p className={`mt-3 text-lg ${i === 1 ? "text-white/90" : "text-muted"}`}>{r.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+  const ref = useRef<HTMLElement>(null);
+  const on = useInView(ref);
+  const reduced = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [hold, setHold] = useState(false);
 
-/** A black and white split: the words on the left, the client's phone on the right. */
-export function PassportShowcase() {
+  useEffect(() => {
+    if (!on || hold || reduced) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % REASONS.length), 5200);
+    return () => clearTimeout(t);
+  }, [on, hold, reduced, i]);
+
+  const r = REASONS[i] ?? REASONS[0]!;
   return (
-    <section id="passport" aria-labelledby="passport-title" className="scroll-mt-24 px-2 pt-32 sm:px-3 sm:pt-44">
-      <div className="grid overflow-hidden rounded-[28px] sm:rounded-[40px] lg:grid-cols-2">
-        <div className="flex flex-col justify-between gap-14 bg-ink px-7 py-16 text-paper sm:px-14 sm:py-24">
-          <div>
-            <h2 id="passport-title" className="headline max-w-[12ch] text-[2.6rem] sm:text-[4rem]">What your client opens</h2>
-            <p className="mt-6 text-lg text-board-muted">One link. No login. Plain words.</p>
+    <section ref={ref} aria-labelledby="trust-title" className="mx-auto max-w-[1200px] px-5 pt-28 sm:px-8 sm:pt-40">
+      <div
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+        onPointerLeave={() => setHold(false)}
+        className="grid-fine relative overflow-hidden rounded-[32px] bg-ink px-6 py-16 text-center text-white sm:rounded-[40px] sm:px-12 sm:py-24"
+      >
+        <Label light className="justify-center">
+          <span id="trust-title">Why clients trust it</span>
+        </Label>
+
+        <div className="relative mx-auto mt-8 min-h-[9.5rem] max-w-[44rem] sm:min-h-[10rem]">
+          <span aria-hidden className="absolute -left-1 -top-6 text-[4rem] leading-none text-white/15 sm:-left-8">“</span>
+          <div key={r.key} aria-live="polite" className="rise-in">
+            <p className="headline text-[1.75rem] leading-[1.15] sm:text-[2.4rem]">{r.line}</p>
+            <p className="mt-4 text-[0.98rem] text-white/60">{r.sub}</p>
           </div>
-          <ul className="grid gap-5">
-            {["Every promise and how it went", "No private details, ever", "Checks itself each time it\u2019s opened"].map((t) => (
-              <li key={t} className="flex items-center gap-3.5 text-lg">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-strong text-white"><Icon name="check" size={14} /></span>
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link href="/demo/tour" className="pill-btn pill-accent group self-start">
-            Make one in the demo
-            <span className="nub bg-white/20"><Icon name="arrow" size={14} /></span>
-          </Link>
         </div>
 
-        <div className="relative grid min-h-[40rem] place-items-center overflow-hidden bg-[#f3f1ec] px-4 py-20">
-          <IPhone finish="orange" label="The client's phone, showing their Proof Passport" className="[--w:262] sm:[--w:286]">
-            <PassView status="current" rows={RULES.map((t) => ({ text: t, state: "held" as const }))} />
-          </IPhone>
-          <div aria-hidden className="absolute right-[6%] top-[5%] origin-top-right scale-[0.66] sm:scale-100">
-            <Seal size={136} />
-          </div>
+        <div role="group" aria-label="Reasons" className="mt-10 flex items-center justify-center gap-2">
+          {REASONS.map((x, n) => {
+            const cur = n === i;
+            return (
+              <button
+                key={x.key}
+                type="button"
+                aria-pressed={cur}
+                onClick={() => setI(n)}
+                className={`inline-flex h-11 items-center gap-2 overflow-hidden rounded-full text-[0.9rem] font-medium transition-[background-color,color,width,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  cur ? "bg-white pl-2 pr-4 text-ink" : "w-11 justify-center bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${cur ? "bg-ink text-white" : ""}`}>
+                  <Icon name={x.icon} size={15} />
+                </span>
+                <span className={cur ? "" : "sr-only"}>{x.short}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -173,6 +173,7 @@ export function PassCard({
   status,
   fields,
   stampKey,
+  notch = "bg-white",
   className = "",
 }: {
   client?: string;
@@ -181,6 +182,8 @@ export function PassCard({
   status: PassStatus;
   fields: { label: string; value: string; mono?: boolean }[];
   stampKey?: string | number;
+  /** The colour behind the pass, so the ticket notches look cut out. */
+  notch?: string;
   className?: string;
 }) {
   const s = STATUS[status];
@@ -204,8 +207,8 @@ export function PassCard({
         {s.word}
       </p>
       <div aria-hidden className="relative -mx-[18px] mt-4 border-t border-dashed border-white/30">
-        <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-white" />
-        <span className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-white" />
+        <span className={`absolute -left-2 -top-2 h-4 w-4 rounded-full ${notch}`} />
+        <span className={`absolute -right-2 -top-2 h-4 w-4 rounded-full ${notch}`} />
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-3">
         {fields.map((x) => (
@@ -309,7 +312,7 @@ type Look = { skin: string; hair: string; style: "afro" | "short" | "bun"; shirt
 const LOOKS: Record<string, Look> = {
   "Parent A": { skin: "#8d5524", hair: "#1d1512", style: "afro", shirt: "#d85a30", bg: "#f5d5cb" },
   "Parent B": { skin: "#f0c8a0", hair: "#7a4a2a", style: "short", shirt: "#3c4a5c", bg: "#e3e7ec" },
-  Tutor: { skin: "#c68642", hair: "#24170f", style: "bun", shirt: "#26272b", bg: "#efece6" },
+  Tutor: { skin: "#c68642", hair: "#24170f", style: "bun", shirt: "#2b2b2b", bg: "#eeeeec" },
 };
 
 /** A small illustrated portrait of one of the made-up test people. */
