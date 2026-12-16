@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 /** True once the element has been on screen (never flips back). */
 export function useSeen(ref: RefObject<Element | null>, threshold = 0.25): boolean {
@@ -48,24 +48,34 @@ export function useReducedMotion(): boolean {
 }
 
 /**
- * Scroll position of an element as 0..1, updated once per frame.
+ * Calls `onFrame` with the element's scroll position as 0..1, at most once per frame, without
+ * re-rendering. Write continuous values (a line's length, a bar's fill) straight to the page in
+ * `onFrame`, and keep state only for values that change in steps.
  * "through": 0 when its top meets the bottom of the screen, 1 when its bottom leaves the top.
  * "pinned": 0 when its top reaches the top of the screen, 1 when its bottom reaches the bottom
  * (for tall sections with a sticky stage inside).
  */
-export function useScrollProgress(ref: RefObject<Element | null>, kind: "through" | "pinned" = "through"): number {
-  const [p, setP] = useState(0);
+export function useScrollFrame(ref: RefObject<Element | null>, kind: "through" | "pinned", onFrame: (p: number) => void): void {
+  const cb = useRef(onFrame);
+  useEffect(() => {
+    cb.current = onFrame;
+  });
   useEffect(() => {
     let frame = 0;
+    let last = -1;
     const read = () => {
       frame = 0;
       const el = ref.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
+      // Off screen with room to spare: nothing to update.
+      if (r.bottom < -vh || r.top > vh * 2) return;
       const raw = kind === "through" ? (vh - r.top) / (vh + r.height) : -r.top / Math.max(1, r.height - vh);
-      const next = Math.min(1, Math.max(0, raw));
-      setP((old) => (Math.abs(old - next) < 0.002 ? old : next));
+      const p = Math.min(1, Math.max(0, raw));
+      if (Math.abs(p - last) < 0.001) return;
+      last = p;
+      cb.current(p);
     };
     const on = () => {
       if (!frame) frame = requestAnimationFrame(read);
@@ -79,7 +89,16 @@ export function useScrollProgress(ref: RefObject<Element | null>, kind: "through
       if (frame) cancelAnimationFrame(frame);
     };
   }, [ref, kind]);
-  return p;
+}
+
+/** A whole number that follows the scroll (a step, a count of lit words). Re-renders only when it changes. */
+export function useScrollStep(ref: RefObject<Element | null>, kind: "through" | "pinned", toStep: (p: number) => number, onFrame?: (p: number) => void): number {
+  const [step, setStep] = useState(0);
+  useScrollFrame(ref, kind, (p) => {
+    setStep(toStep(p));
+    onFrame?.(p);
+  });
+  return step;
 }
 
 /** Counts up to `to` once `go` turns true. */

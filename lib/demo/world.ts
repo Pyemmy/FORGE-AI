@@ -88,10 +88,10 @@ export class DemoError extends Error {}
 
 const DRAFTS: Omit<Rule, "id" | "project_id" | "approved" | "position">[] = [
   { plain_text: "Nobody can see children's records without signing in", kind: "no_anonymous_read", table_name: "children", owner_column: "", actor_label: "", other_label: "", allowed_roles: [], assumption: "" },
-  { plain_text: "Parents see only their own children", kind: "owner_only_read", table_name: "children", owner_column: "parent_id", actor_label: "Parent A", other_label: "Parent B", allowed_roles: [], assumption: "Guessed that children.parent_id holds the parent's user id." },
+  { plain_text: "Parents see only their own children", kind: "owner_only_read", table_name: "children", owner_column: "parent_id", actor_label: "Parent A", other_label: "Parent B", allowed_roles: [], assumption: "Guessed that each child is linked to one parent's account." },
   { plain_text: "Tutor notes are visible to tutors only", kind: "role_only_read", table_name: "tutor_notes", owner_column: "", actor_label: "Parent A", other_label: "", allowed_roles: ["tutor"], assumption: "" },
   { plain_text: "Nobody can read tutor notes without signing in", kind: "no_anonymous_read", table_name: "tutor_notes", owner_column: "", actor_label: "", other_label: "", allowed_roles: [], assumption: "" },
-  { plain_text: "Parents can't open another family's profile", kind: "owner_only_read", table_name: "profiles", owner_column: "id", actor_label: "Parent A", other_label: "Parent B", allowed_roles: [], assumption: "Guessed that profiles.id is the signed-in user's id." },
+  { plain_text: "Parents can't open another family's profile", kind: "owner_only_read", table_name: "profiles", owner_column: "id", actor_label: "Parent A", other_label: "Parent B", allowed_roles: [], assumption: "Guessed that each profile belongs to the person signed in." },
   { plain_text: "Nobody can read profiles without signing in", kind: "no_anonymous_read", table_name: "profiles", owner_column: "", actor_label: "", other_label: "", allowed_roles: [], assumption: "" },
 ];
 

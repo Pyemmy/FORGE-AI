@@ -1,68 +1,65 @@
 "use client";
 import { useRef } from "react";
-import { Icon, type IconName } from "@/components/marks";
+import { Icon } from "@/components/marks";
 import { TICKER } from "./content";
-import { useCountUp, useReducedMotion, useScrollProgress, useSeen } from "./hooks";
+import { Face } from "./device";
+import { useCountUp, useReducedMotion, useScrollStep, useSeen } from "./hooks";
 
-/** The rules clients ask for, drifting past like a logo strip. */
+/** The promises clients ask for, drifting past in plain type. */
 export function RuleTicker() {
   const items = [...TICKER, ...TICKER];
   return (
-    <section aria-label="Rules clients ask for" className="px-4 pb-6 pt-24 sm:px-8 sm:pt-32">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-6 md:flex-row md:items-center md:gap-10">
-        <p className="shrink-0 text-[0.95rem] leading-snug md:w-56">
-          The promises your clients <span className="text-accent-strong">actually care about</span>, checked in their own words
-        </p>
-        <span aria-hidden className="hidden h-12 w-px bg-line md:block" />
-        <div className="marquee-wrap mask-x min-w-0 flex-1 overflow-hidden">
-          <ul className="marquee flex w-max gap-3">
-            {items.map((t, i) => (
-              <li key={`${t}-${i}`} aria-hidden={i >= TICKER.length} className="flex shrink-0 items-center gap-2 rounded-full border border-line-soft bg-white px-4 py-2.5 text-[0.95rem] text-ink/80">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-accent-soft text-rust"><Icon name="check" size={11} /></span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section aria-label="Promises clients ask for" className="pb-4 pt-24 sm:pt-32">
+      <p className="px-5 text-center text-[0.95rem] text-muted">The promises clients care about, checked in their own words</p>
+      <div className="marquee-wrap mask-x mt-6 overflow-hidden">
+        <ul className="marquee flex w-max items-center">
+          {items.map((t, i) => (
+            <li key={`${t}-${i}`} aria-hidden={i >= TICKER.length} className="flex shrink-0 items-center gap-3 px-6 text-[1.15rem] font-medium text-ink/80 sm:text-[1.3rem]">
+              <Icon name="check" size={16} className="text-accent" />
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-type Piece = { w: string } | { icon: IconName; tone: string };
+type Piece = { w: string; face?: string };
 
+// A face sits after a word, glued to the full stop that follows it so they never part.
 const STATEMENT: Piece[] = [
-  ..."AI made everyone a builder".split(" ").map((w) => ({ w })),
-  { icon: "spark", tone: "bg-accent-soft text-rust" },
-  ...". But in one audit of 200 live AI-built apps, 91% had a security hole".split(" ").map((w) => ({ w })),
-  { icon: "eye", tone: "bg-ink text-paper" },
-  ...". The client never sees it coming. The freelancer takes the blame".split(" ").map((w) => ({ w })),
-  { icon: "user", tone: "bg-paper-2 text-ink" },
+  ..."AI made everyone a".split(" ").map((w) => ({ w })),
+  { w: "builder.", face: "Tutor" },
+  ..."But most AI-built apps hide a security hole. Your client never sees it".split(" ").map((w) => ({ w })),
+  { w: "coming.", face: "Parent A" },
+  ..."You take the blame.".split(" ").map((w) => ({ w })),
 ];
 
 /** A statement that lights up word by word as it scrolls through the screen. */
 export function Statement() {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduced = useReducedMotion();
-  const p = useScrollProgress(ref, "through");
-  const lit = reduced ? 1 : Math.min(1, Math.max(0, (p - 0.18) / 0.42));
-  const words = STATEMENT.filter((x) => "w" in x).length;
-  let seen = 0;
+  // Re-renders once per word, not once per frame.
+  const step = useScrollStep(ref, "through", (p) => Math.round(Math.min(1, Math.max(0, (p - 0.18) / 0.4)) * STATEMENT.length));
+  const lit = reduced ? STATEMENT.length : step;
   return (
-    <section id="problem" aria-label="The problem" className="px-4 pt-24 sm:px-8 sm:pt-36">
-      <p ref={ref} className="headline mx-auto max-w-[1020px] text-center text-[1.85rem] leading-[1.14] sm:text-[2.6rem] lg:text-[3.3rem]">
+    <section id="problem" aria-label="The problem" className="px-5 pt-28 sm:px-8 sm:pt-44">
+      <p ref={ref} className="headline mx-auto max-w-[940px] text-center text-[2rem] leading-[1.14] sm:text-[2.8rem] lg:text-[3.4rem]">
         {STATEMENT.map((x, i) => {
-          if ("icon" in x)
-            return (
-              <span key={i} aria-hidden className={`mx-[0.12em] inline-grid h-[0.82em] w-[1.45em] translate-y-[0.06em] place-items-center rounded-full align-baseline ${x.tone}`}>
-                <Icon name={x.icon} size={18} className="h-[0.5em] w-[0.5em]" />
-              </span>
-            );
-          const on = seen++ / words < lit;
-          const punct = x.w.startsWith(".");
+          const tone = `transition-colors duration-300 ${i < lit ? "text-ink" : "text-[#bdbab2]"}`;
+          if (!x.face) return <span key={i} className={tone}>{`${i ? " " : ""}${x.w}`}</span>;
+          const word = x.w.slice(0, -1);
           return (
-            <span key={i} className={`transition-colors duration-300 ${on ? "text-ink" : "text-[#b9b6ae]"}`}>
-              {punct ? x.w : ` ${x.w}`}
+            <span key={i} className={tone}>
+              {" "}
+              <span className="whitespace-nowrap">
+                {word}
+                <span aria-hidden className="mx-[0.1em] inline-block translate-y-[0.12em] align-baseline">
+                  <Face name={x.face} size={48} className="h-[0.95em] w-[0.95em]" />
+                </span>
+                {x.w.slice(-1)}
+              </span>
             </span>
           );
         })}
@@ -76,19 +73,18 @@ export function Figures() {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useSeen(ref, 0.4);
   const pct = useCountUp(91, seen);
-  const clean = useCountUp(18, seen);
   const items = [
-    { n: `${pct}%`, label: "of 200 live AI-built apps had a security hole, in one audit" },
-    { n: `${clean} of 200`, label: "came through that audit with no hole at all" },
-    { n: "0", label: "things FORGE adds, changes or deletes in your client\u2019s app" },
+    { n: `${pct}%`, label: "of 200 AI-built apps in one audit had a security hole" },
+    { n: "1 link", label: "is all your client opens. No login, no jargon" },
+    { n: "0", label: "changes made to your client\u2019s app. FORGE only looks" },
   ];
   return (
-    <section aria-label="What the audit found" className="px-4 pt-16 sm:px-8 sm:pt-20">
+    <section aria-label="In numbers" className="px-5 pt-20 sm:px-8 sm:pt-28">
       <div ref={ref} className="mx-auto grid max-w-[1180px] divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
         {items.map((x) => (
-          <p key={x.label} className="flex min-h-16 items-center gap-4 py-3 md:px-6 md:first:pl-0 md:last:pr-0">
+          <p key={x.label} className="flex min-h-16 items-center gap-4 py-4 md:px-8 md:first:pl-0 md:last:pr-0">
             <span className="headline tabular shrink-0 text-[2rem] text-ink sm:text-[2.25rem]">{x.n}</span>
-            <span className="max-w-[17rem] text-[0.92rem] leading-snug text-muted">{x.label}</span>
+            <span className="max-w-[16rem] text-[0.95rem] leading-snug text-muted">{x.label}</span>
           </p>
         ))}
       </div>
