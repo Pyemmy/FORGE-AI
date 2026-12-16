@@ -1,7 +1,7 @@
 // The client's phone and what it shows: an iPhone 17-style frame, the Proof Passport as a
 // wallet pass, and the made-up people who test the app. Shared by the landing page and the tour.
 "use client";
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { BrandMark, Logo } from "@/components/Brand";
 import { Icon } from "@/components/marks";
 import { Seal } from "./pieces";
@@ -50,14 +50,14 @@ const KEYS: { side: "left" | "right"; top: number; len: number; flush?: boolean 
 /**
  * A phone in the shape of an iPhone 17: a metal band, a thin black border, the Dynamic Island,
  * the status bar and the home indicator. Children fill the screen.
+ * Size it with `width`, or with a `[--w:252] sm:[--w:296]` class so one phone fits every screen.
  */
 export function IPhone({
-  width = 300,
+  width,
   finish = "silver",
   scroll = false,
   label,
   className = "",
-  shadow = true,
   children,
 }: {
   width?: number;
@@ -66,21 +66,18 @@ export function IPhone({
   scroll?: boolean;
   label?: string;
   className?: string;
-  shadow?: boolean;
   children: ReactNode;
 }) {
-  const k = width / BASE;
   const f = FINISH[finish];
   const outerR = 58;
+  const box = {
+    width: "calc(var(--w) * 1px)",
+    height: `calc(var(--w) * ${PHONE_RATIO.toFixed(4)}px)`,
+    ...(width ? { "--w": width } : {}),
+  } as CSSProperties;
   return (
-    <div role="group" aria-label={label} className={`relative shrink-0 ${className}`} style={{ width, height: Math.round(BASE_H * k) }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: BASE, height: BASE_H, transform: `scale(${k})` }}>
-        {shadow && (
-          <>
-            <div aria-hidden className="absolute inset-x-[8%] bottom-[-3%] h-[10%] rounded-[50%] bg-ink/30 blur-2xl" />
-            <div aria-hidden className="absolute inset-0 rounded-[58px] shadow-[0_60px_90px_-40px_rgba(17,18,20,0.6),0_20px_36px_-22px_rgba(17,18,20,0.45)]" />
-          </>
-        )}
+    <div role="group" aria-label={label} className={`relative shrink-0 ${className}`} style={box}>
+      <div className="absolute left-0 top-0 origin-top-left" style={{ width: BASE, height: BASE_H, transform: `scale(calc(var(--w) / ${BASE}))` }}>
         {KEYS.map((b, i) => (
           <span
             key={i}
@@ -99,15 +96,14 @@ export function IPhone({
         {/* the metal band */}
         <div aria-hidden className="absolute inset-0" style={{ borderRadius: outerR, background: f.band, boxShadow: `inset 0 0 0 0.75px ${f.edge}, inset 0 1.5px 1px rgba(255,255,255,0.35), inset 0 -1.5px 1px rgba(0,0,0,0.18)` }} />
         {/* the black border around the glass */}
-        <div className="absolute bg-[#08080a]" style={{ inset: RIM, borderRadius: outerR - RIM, boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.07)" }}>
+        <div className="absolute bg-[#08080a]" style={{ inset: RIM, borderRadius: outerR - RIM }}>
           <div className="absolute overflow-hidden bg-white" style={{ inset: BEZEL, borderRadius: outerR - RIM - BEZEL }}>
             <div className={`h-full ${scroll ? "overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "overflow-hidden"}`}>{children}</div>
             <StatusBar fade={scroll} />
             <span aria-hidden className="absolute left-1/2 top-[9px] h-[29px] w-[97px] -translate-x-1/2 rounded-full bg-black">
-              <span className="absolute right-[13px] top-1/2 h-[9px] w-[9px] -translate-y-1/2 rounded-full bg-[#14161c] shadow-[inset_0_0_0_1.5px_#1e2230]" />
+              <span className="absolute right-[13px] top-1/2 h-[9px] w-[9px] -translate-y-1/2 rounded-full bg-[#14161c]" />
             </span>
             <span aria-hidden className="pointer-events-none absolute bottom-[7px] left-1/2 h-[4.5px] w-[112px] -translate-x-1/2 rounded-full bg-ink/85" />
-            <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,0.22)_0%,rgba(255,255,255,0)_30%)]" />
           </div>
         </div>
       </div>
@@ -148,12 +144,12 @@ export type PassRowState = "held" | "broke" | "untested" | "pending" | "checking
 export type PassRow = { text: string; state: PassRowState };
 
 const STATUS: Record<PassStatus, { word: string; text: string; pill: string; dot: string }> = {
-  waiting: { word: "Not verified yet", text: "FORGE is checking the live app before it vouches for it.", pill: "bg-white text-ink", dot: "bg-stone" },
-  checking: { word: "Checking", text: "Testing every promise on the version that's live now.", pill: "bg-white text-ink", dot: "" },
+  waiting: { word: "Not checked yet", text: "FORGE checks the live app before it vouches for it.", pill: "bg-white text-ink", dot: "bg-stone" },
+  checking: { word: "Checking", text: "Checking every promise now.", pill: "bg-white text-ink", dot: "" },
   current: { word: "Current", text: "The live app is the exact version that was tested.", pill: "bg-pass-soft text-pass", dot: "bg-pass-mark" },
-  out_of_date: { word: "Out of date", text: "A new version went live after this proof. It needs checking again.", pill: "bg-stale-soft text-ink", dot: "bg-stale" },
-  broken: { word: "Broken", text: "A promise broke on the version that's live now.", pill: "bg-fail-soft text-fail", dot: "bg-fail" },
-  unreachable: { word: "Can't check now", text: "FORGE couldn't reach the live app just now.", pill: "bg-white text-ink", dot: "bg-stone" },
+  out_of_date: { word: "Out of date", text: "The app changed after this proof. It needs a new check.", pill: "bg-stale-soft text-ink", dot: "bg-stale" },
+  broken: { word: "Broken", text: "A promise broke on the live app.", pill: "bg-fail-soft text-fail", dot: "bg-fail" },
+  unreachable: { word: "Can't check now", text: "FORGE couldn't reach the app just now.", pill: "bg-white text-ink", dot: "bg-stone" },
 };
 
 const ROW: Record<PassRowState, { word: string; c: string }> = {
@@ -190,15 +186,14 @@ export function PassCard({
   const s = STATUS[status];
   const vouch = status === "current";
   return (
-    <div className={`relative isolate overflow-hidden rounded-[22px] px-[18px] pb-4 pt-4 text-left text-white shadow-[0_22px_34px_-22px_rgba(110,40,16,0.75)] ${className}`} style={{ fontStretch: "100%" }}>
+    <div className={`relative isolate overflow-hidden rounded-[22px] px-[18px] pb-4 pt-4 text-left text-white ${className}`} style={{ fontStretch: "100%" }}>
       <div aria-hidden className="absolute inset-0 -z-20" style={{ background: GRAPHITE }} />
       <div aria-hidden className="absolute inset-0 -z-10 transition-opacity duration-700" style={{ background: EMBER, opacity: vouch ? 1 : 0 }} />
       <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-[0.28]" />
-      <div aria-hidden className="grain absolute inset-0 -z-10" />
       <div className="flex items-start justify-between gap-2">
         <Logo height={12} className="mt-1.5 text-white" markClass="text-white" />
         <div key={stampKey} className={vouch && stampKey !== undefined ? "stamp" : ""}>
-          <Seal size={66} spin={false} muted={!vouch} date={date} className="-mr-2 -mt-2" />
+          <Seal size={66} muted={!vouch} date={date} className="-mr-2 -mt-2" />
         </div>
       </div>
       <p className="mt-0.5 text-[11px] text-white/70">Prepared for</p>
@@ -298,10 +293,10 @@ export function PassView({
           ))}
         </ul>
         <p className="mt-3 rounded-[14px] bg-paper px-3 py-2.5 text-[11px] leading-relaxed text-muted">
-          Not a security certificate. FORGE only looked at data, for these promises, on one version. Payments, uploads and speed weren&rsquo;t tested.
+          Not a security certificate. Only these promises were checked, on this version of the app.
         </p>
         <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="refresh" size={12} /> Checks itself every time it&rsquo;s opened
+          <Icon name="refresh" size={12} /> Checks itself each time it&rsquo;s opened
         </p>
       </div>
     </div>

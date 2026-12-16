@@ -36,3 +36,11 @@ export const BRIEF_LINES = [
   { text: ". ", mark: false },
   { text: "Nobody should see anything without logging in.", mark: true },
 ] as const;
+
+/** The page's sections, for the nav, the phone menu and the footer. */
+export const LINKS = [
+  { href: "#how", label: "How it works" },
+  { href: "#living-proof", label: "Living Proof" },
+  { href: "#passport", label: "The Passport" },
+  { href: "#questions", label: "Questions" },
+] as const;

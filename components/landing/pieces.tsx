@@ -22,8 +22,7 @@ export const GLOWS = [
 export function GlowCard({ glow = 0, className = "", children, style }: { glow?: number; className?: string; children?: ReactNode; style?: CSSProperties }) {
   return (
     <div className={`relative isolate overflow-hidden ${className}`} style={{ background: GLOWS[glow % GLOWS.length], ...style }}>
-      <div aria-hidden className="stripes drift absolute inset-0 -z-10 opacity-70" />
-      <div aria-hidden className="grain absolute inset-0 -z-10" />
+      <div aria-hidden className="stripes absolute inset-0 -z-10 opacity-70" />
       {children}
     </div>
   );
@@ -31,20 +30,19 @@ export function GlowCard({ glow = 0, className = "", children, style }: { glow?:
 
 /* ---------- The seal ---------- */
 
-/** A copper seal: the Passport's mark, drawn as an object. Turns once in a while; loses its colour when the proof stops vouching. */
-export function Seal({ size = 220, date = "16 Dec 2026", spin = true, muted = false, className = "" }: { size?: number; date?: string; spin?: boolean; muted?: boolean; className?: string }) {
+/** A copper seal: the Passport's mark, drawn as an object. Loses its colour when the proof stops vouching. */
+export function Seal({ size = 220, date = "16 Dec 2026", muted = false, className = "" }: { size?: number; date?: string; muted?: boolean; className?: string }) {
   const rim = `FORGE PROOF   ${date.toUpperCase()}   EVERY RELEASE EARNS ITS PROOF   `;
   const id = useId().replace(/:/g, "");
   return (
     <div
       className={`relative transition-[filter,opacity] duration-700 ${className}`}
-      style={{ width: size, height: size, perspective: 900, filter: muted ? "grayscale(1)" : "none", opacity: muted ? 0.5 : 1 }}
+      style={{ width: size, height: size, filter: muted ? "grayscale(1)" : "none", opacity: muted ? 0.5 : 1 }}
       role="img"
       aria-label={muted ? `FORGE proof seal, ${date}, no longer current` : `FORGE proof seal, ${date}`}
     >
-      <div aria-hidden className="absolute inset-x-[12%] -bottom-[9%] h-[14%] rounded-[50%] bg-ink/35 blur-xl" />
-      <div className={`relative h-full w-full ${spin && !muted ? "coin" : ""}`} style={{ transformStyle: "preserve-3d" }}>
-        <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden className="drop-shadow-[0_18px_24px_rgba(120,45,18,0.35)]">
+      <div className="relative h-full w-full">
+        <svg viewBox="0 0 200 200" width={size} height={size} aria-hidden>
           <defs>
             <radialGradient id={`${id}-seal-metal`} cx="34%" cy="28%" r="80%">
               <stop offset="0%" stopColor="#f8c9b4" />

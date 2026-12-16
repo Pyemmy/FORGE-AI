@@ -4,8 +4,28 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode 
 import { Icon, type IconName } from "@/components/marks";
 import { BrandMark } from "@/components/Brand";
 import { Avatar, Seal } from "@/components/landing/pieces";
-import { IPhone, PassView, type PassRow, type PassStatus } from "@/components/landing/device";
+import { Face, IPhone, PassView, type PassRow, type PassStatus } from "@/components/landing/device";
+import { fingerprintOf } from "@/lib/demo/world";
 import type { LiveStatus, Proof, Result, Rule, Run, TableInfo, TestAccount } from "@/lib/types";
+
+/** A version ID, said the way a person would: "Version 2". */
+function versionOf(fp: string): string {
+  for (let n = 1; n <= 24; n++) if (fingerprintOf(n) === fp) return `Version ${n}`;
+  return "This version";
+}
+
+/** "2 rows" from a check, said about the thing itself: "2 tutor notes", or "Nothing". */
+function plainCount(s: string, table: string): string {
+  const m = /^(\d+) rows?$/.exec(s.trim());
+  if (!m) return s;
+  return m[1] === "0" ? "Nothing" : `${m[1]} ${human(table).toLowerCase()}`;
+}
+
+/** "tutor_notes" as a person would say it: "Tutor notes". */
+const human = (name: string) => {
+  const t = name.replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 
 /** Marks the element the guide is pointing at. */
 export type Target = string | null;
@@ -104,10 +124,10 @@ const WORD: Record<string, [string, string]> = {
 export function IntroView() {
   return (
     <div className="mx-auto grid max-w-3xl gap-7">
-      <Heading title="A new client app to prove" sub="Everything here is made up for the demo: the client, the people and the data." />
-      <article className="rise-in rounded-[26px] border border-line-soft bg-white p-6 shadow-[0_30px_60px_-40px_rgba(17,18,20,0.45)] sm:p-9">
+      <Heading title="Meet Brightpath" sub="A made-up tutoring centre. Here&rsquo;s what they asked for." />
+      <article className="rise-in rounded-[26px] border border-line-soft bg-white p-6 sm:p-9">
         <header className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-pass-soft font-semibold text-pass">B</span>
+          <Face name="Parent B" size={44} />
           <div>
             <p className="font-semibold">Brightpath Tutors</p>
             <p className="text-sm text-muted">The client&rsquo;s brief</p>
@@ -117,20 +137,10 @@ export function IntroView() {
           <BriefText />
         </blockquote>
         <p className="mt-5 flex items-center gap-2 text-sm text-muted">
-          <span aria-hidden className="h-3 w-5 rounded bg-accent-soft" /> The promises FORGE will turn into rules
+          <span aria-hidden className="h-3 w-5 rounded bg-accent-soft" /> The promises FORGE will check
         </p>
       </article>
-      <ul className="rise-in flex flex-wrap gap-2 [animation-delay:120ms]">
-        {[
-          ["Built with", "Lovable"],
-          ["Data in", "Supabase"],
-          ["Live at", "brightpath-tutors.lovable.app"],
-        ].map(([k, v]) => (
-          <li key={k} className="rounded-full border border-line-soft bg-paper px-4 py-2 text-sm">
-            <span className="text-muted">{k}</span> <span className="font-medium">{v}</span>
-          </li>
-        ))}
-      </ul>
+      <p className="rise-in text-muted [animation-delay:120ms]">Built in Lovable. Live at <span className="font-medium text-ink">brightpath-tutors.lovable.app</span></p>
     </div>
   );
 }
@@ -164,8 +174,8 @@ export function FormView({
       }}
     >
       <Heading
-        title="Add a client app"
-        sub="Who the client is, where the live app is, and what they asked for."
+        title="Add the app"
+        sub="Who it&rsquo;s for, where it lives, and what they asked for."
         aside={
           <Pill tone="ghost" onClick={onFill} disabled={filling || !!values.brief} className={tg(target, "fill")}>
             <Icon name="spark" size={16} className="text-accent" /> {values.brief ? "Filled in" : "Fill in Brightpath"}
@@ -180,9 +190,9 @@ export function FormView({
       <Field label="The client's brief" value={values.brief} area />
       <div className="flex flex-wrap items-center gap-4">
         <Pill tone="ink" type="submit" nub="arrow" busy={busy} disabled={!ready || busy} className={tg(target, "submit")}>
-          {busy ? "Adding the app…" : "Add the app and read it"}
+          {busy ? "Adding the app…" : "Add the app"}
         </Pill>
-        <p className="text-sm text-muted">FORGE only looks. Only add apps you built or may test.</p>
+        <p className="text-sm text-muted">FORGE only looks. Add only apps you built.</p>
       </div>
     </form>
   );
@@ -212,60 +222,36 @@ export interface Discovery {
 }
 
 export function DiscoverView({ url, result, onNext, target }: { url: string; result: Discovery | null; onNext: () => void; target: Target }) {
-  const files = ["/index.html", "/assets/index-a41c9e07.js", "/assets/vendor-91aa3f.js", "/assets/index-c9e07d2a.css"];
   const secrets = result?.secrets.length ?? 0;
+  const found: { text: ReactNode; bad?: boolean }[] = result
+    ? [
+        { text: <>The app is live at <span className="font-medium">{url.replace("https://", "")}</span></> },
+        { text: <>This is <span className="font-medium">{versionOf(result.fingerprint)}</span> of the app</> },
+        { text: <>It keeps <span className="font-medium">{result.tables.map((t) => human(t.name).toLowerCase()).join(", ")}</span></> },
+        secrets ? { text: <>{secrets} secret {secrets === 1 ? "key was" : "keys were"} left in the code</>, bad: true } : { text: "No secret keys were left in the code" },
+      ]
+    : [];
   return (
-    <div className="mx-auto grid max-w-3xl gap-6">
-      <Heading
-        title="Reading the live app"
-        sub={<>FORGE opens <span className="font-medium text-ink">{url.replace("https://", "")}</span> the way any visitor would.</>}
-      />
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]">
-        <ul className="grid content-start gap-1.5 rounded-[22px] bg-paper p-2.5">
-          {files.map((f, i) => (
-            <li key={f} className="rise-in flex items-center gap-3 rounded-[14px] bg-white px-4 py-3" style={{ animationDelay: `${i * 260}ms` }}>
-              <Icon name="file" size={16} className="text-muted" />
-              <span className="hash min-w-0 flex-1 truncate text-[0.8rem]">{f}</span>
-              {result ? <Mark state="pass" size={18} /> : <Spinner />}
+    <div className="mx-auto grid max-w-3xl gap-8">
+      <Heading title="Opening the app" sub="FORGE looks at the live app, just like any visitor." />
+      {!result ? (
+        <p className="flex items-center gap-3 rounded-[22px] bg-paper px-5 py-5 text-lg">
+          <Spinner /> Opening {url.replace("https://", "")}…
+        </p>
+      ) : (
+        <ul className="grid gap-2">
+          {found.map((f, i) => (
+            <li key={i} className={`rise-in flex items-center gap-4 rounded-[20px] px-5 py-4 text-lg ${f.bad ? "bg-fail-soft" : "bg-paper"}`} style={{ animationDelay: `${i * 200}ms` }}>
+              <Mark state={f.bad ? "fail" : "pass"} size={24} />
+              <span className="min-w-0">{f.text}</span>
             </li>
           ))}
         </ul>
-        <div className="relative isolate flex flex-col overflow-hidden rounded-[22px] bg-ink p-5 text-paper">
-          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 opacity-60 [mask-image:radial-gradient(80%_90%_at_50%_100%,#000_10%,transparent_75%)]">
-            <div className="stripes-warm drift h-full w-full" />
-          </div>
-          <p className="text-sm text-paper/75">This version&rsquo;s ID</p>
-          {result ? (
-            <p className="hash pop-in mt-5 text-[1.55rem] tracking-wide text-white">{result.fingerprint}</p>
-          ) : (
-            <p className="hash mt-5 text-[1.55rem] tracking-wide text-paper/30">··········</p>
-          )}
-          <p className="mt-auto pt-5 text-xs leading-relaxed text-paper/75">Made from the app&rsquo;s file names. A new build gets a new ID.</p>
-        </div>
-      </div>
-
-      {result && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Found title="Supabase project" text={result.supabaseUrl.replace("https://", "")} delay={0} />
-          <Found title="Public key" text="Found, the public kind" delay={120} />
-          <Found title="Secret keys" text={secrets ? `${secrets} found in the code` : `None in ${Math.round(result.bytesScanned / 1000)} KB of code`} delay={240} bad={secrets > 0} />
-          <div className="rise-in rounded-[22px] bg-paper p-5 sm:col-span-3" style={{ animationDelay: "360ms" }}>
-            <p className="text-sm text-muted">Tables the app exposes</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {result.tables.map((t) => (
-                <li key={t.name} className="rounded-full bg-white px-4 py-2 text-sm">
-                  <span className="hash font-medium">{t.name}</span> <span className="text-muted">{t.columns.length} columns</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
       )}
-
       {result && (
-        <div className="rise-in [animation-delay:480ms]">
+        <div className="rise-in [animation-delay:800ms]">
           <Pill tone="ink" nub="arrow" onClick={onNext} className={tg(target, "to-rules")}>
-            Open the rulebook
+            See the promises
           </Pill>
         </div>
       )}
@@ -273,24 +259,7 @@ export function DiscoverView({ url, result, onNext, target }: { url: string; res
   );
 }
 
-function Found({ title, text, delay, bad = false }: { title: string; text: string; delay: number; bad?: boolean }) {
-  return (
-    <div className={`rise-in rounded-[20px] p-5 ${bad ? "bg-fail-soft" : "border border-line-soft bg-white"}`} style={{ animationDelay: `${delay}ms` }}>
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <Mark state={bad ? "fail" : "pass"} size={18} /> {title}
-      </p>
-      <p className={`mt-2 truncate font-medium ${bad ? "text-fail" : ""}`}>{text}</p>
-    </div>
-  );
-}
-
 /* ---------- Rulebook ---------- */
-
-const KIND: Record<Rule["kind"], string> = {
-  no_anonymous_read: "Nobody signed out",
-  owner_only_read: "Owner only",
-  role_only_read: "Role only",
-};
 
 export function RulebookView({
   rules,
@@ -316,7 +285,7 @@ export function RulebookView({
   const approved = rules.filter((r) => r.approved).length;
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
-      <Heading title="Rulebook" sub="The client's promises, written as rules. Nothing is checked until you approve it." />
+      <Heading title="Promises" sub="From the brief. Nothing is tested until you approve it." />
       <div className="rounded-[24px] bg-paper p-5 sm:p-6">
         <p className="text-sm font-medium text-muted">From the brief</p>
         <p className="mt-2 leading-[1.75]">
@@ -325,7 +294,7 @@ export function RulebookView({
         {!rules.length && (
           <Pill tone="accent" onClick={onDraft} disabled={drafting} busy={drafting} className={`mt-5 ${tg(target, "draft")}`}>
             {!drafting && <Icon name="spark" size={16} />}
-            {drafting ? "Reading the brief and 3 tables…" : "Draft rules with AI"}
+            {drafting ? "Reading the brief…" : "Draft with AI"}
           </Pill>
         )}
       </div>
@@ -344,8 +313,8 @@ export function RulebookView({
             {rules.map((r, i) => (
               <li key={r.id} className="rise-in" style={{ animationDelay: `${i * 140}ms` }}>
                 <label
-                  className={`flex cursor-pointer items-start gap-4 rounded-[20px] border bg-white p-4 transition-[border-color,box-shadow] duration-200 sm:p-5 ${
-                    r.approved ? "border-ink/70 shadow-[0_14px_30px_-24px_rgba(17,18,20,0.6)]" : "border-line-soft hover:border-line"
+                  className={`flex cursor-pointer items-start gap-4 rounded-[20px] border bg-white p-4 transition-[border-color] duration-200 sm:p-5 ${
+                    r.approved ? "border-ink/70" : "border-line-soft hover:border-line"
                   }`}
                 >
                   <input type="checkbox" className="peer sr-only" checked={r.approved} onChange={() => onToggle(r)} />
@@ -359,10 +328,6 @@ export function RulebookView({
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[1.05rem] font-medium">{r.plain_text}</span>
-                    <span className="mt-1 block text-sm text-muted">
-                      {KIND[r.kind]} on <span className="hash">{r.table_name}</span>
-                      {r.actor_label ? `, tried as ${r.actor_label}` : ""}
-                    </span>
                     {r.assumption && <span className="mt-2.5 block rounded-xl bg-note-soft px-3 py-2 text-sm text-note">{r.assumption}</span>}
                   </span>
                 </label>
@@ -373,11 +338,11 @@ export function RulebookView({
             {approved < rules.length ? (
               <Pill tone="ink" onClick={onApproveAll} disabled={approving} busy={approving} className={tg(target, "approve")}>
                 {!approving && <Icon name="check" size={16} />}
-                {approving ? "Approving…" : `Approve all ${rules.length - approved}`}
+                {approving ? "Approving…" : rules.length - approved === 6 ? "Approve all six" : `Approve all ${rules.length - approved}`}
               </Pill>
             ) : (
               <Pill tone="accent" nub="arrow" onClick={onRun} disabled={running} busy={running} className={tg(target, "run")}>
-                {running ? "Reading the live version…" : `Run ${approved} checks`}
+                {running ? "Opening the app…" : `Run ${approved} checks`}
               </Pill>
             )}
             <p className="text-sm text-muted">{approved} of {rules.length} approved</p>
@@ -415,10 +380,10 @@ export function RunView({
   const running = run.status === "running";
   const n = approved.length;
   const headline = running
-    ? results.length === 0 ? `Signing in ${accounts.length} pretend users` : `Checking rule ${Math.min(results.length + 1, n)} of ${n}`
-    : fails ? `${fails} of ${n} rules broke`
-    : held === n ? `All ${n} rules held`
-    : `${held} of ${n} rules held`;
+    ? results.length === 0 ? `Signing in ${accounts.length} pretend users` : `Checking ${Math.min(results.length + 1, n)} of ${n}`
+    : fails ? (fails === 1 ? "1 promise broke" : `${fails} promises broke`)
+    : held === n ? `All ${n} promises held`
+    : `${held} of ${n} promises held`;
   const signedIn = results.length > 0 || !running;
   const couldNot = new Set(results.filter((r) => r.outcome === "error").map((r) => r.evidence.actor));
 
@@ -427,8 +392,8 @@ export function RunView({
       <div className="grid overflow-hidden rounded-[24px] border border-line-soft lg:grid-cols-[minmax(0,1fr)_16.5rem]">
         <div className="p-5 sm:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-muted">
-            <p>The client&rsquo;s rules</p>
-            <p>Version <span className="hash text-ink">{run.release_fingerprint}</span></p>
+            <p>Brightpath&rsquo;s promises</p>
+            <p className="font-medium text-ink">{versionOf(run.release_fingerprint)}</p>
           </div>
           <p aria-live="polite" className="headline mt-2 text-[2.1rem] sm:text-[3rem]">
             <span key={headline} className="fade-in inline-block">{headline}</span>
@@ -451,7 +416,6 @@ export function RunView({
                   <Mark state={state} />
                   <span className="min-w-0 text-[1rem] leading-snug sm:text-[1.15rem]">{rule.plain_text}</span>
                   <span className="flex items-center gap-3 text-sm">
-                    {res && <span className="hash hidden text-xs text-muted sm:inline">{res.evidence.ms} ms</span>}
                     <span className={`text-right font-semibold ${wordClass}`}>{word}</span>
                     {clickable && <Icon name="chevron" size={16} className="text-fail" />}
                   </span>
@@ -478,9 +442,9 @@ export function RunView({
         <aside className="border-t border-line-soft bg-paper/70 p-5 lg:border-l lg:border-t-0">
           <p className="text-sm font-medium">Signed in as</p>
           <ul className="mt-3 grid gap-2">
-            {accounts.map((a, i) => (
+            {accounts.map((a) => (
               <li key={a.id} className="flex items-center gap-3 rounded-[14px] bg-white px-3 py-2.5">
-                <Avatar name={a.label} tone={i === accounts.length - 1 ? "ink" : "accent"} />
+                <Face name={a.label} size={32} />
                 <span className="min-w-0 flex-1 text-sm leading-tight">
                   {a.label}
                   <span className="block text-xs capitalize text-muted">{a.role}</span>
@@ -489,17 +453,17 @@ export function RunView({
               </li>
             ))}
           </ul>
-          <p className="mt-2.5 text-xs leading-relaxed text-muted">Made-up test accounts. Every check only looks.</p>
+          <p className="mt-2.5 text-xs leading-relaxed text-muted">Pretend people. FORGE only looks.</p>
           {!running && fails > 0 && (
             <div className="pop-in mt-5 rounded-2xl bg-fail-soft p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-fail"><Mark state="fail" size={18} /> {fails === 1 ? "A rule broke" : `${fails} rules broke`}</p>
-              <p className="mt-1.5 text-sm leading-relaxed">Open it to see what FORGE found and the message for Lovable.</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-fail"><Mark state="fail" size={18} /> {fails === 1 ? "A promise broke" : `${fails} promises broke`}</p>
+              <p className="mt-1.5 text-sm leading-relaxed">Open it to see what happened and how to fix it.</p>
             </div>
           )}
           {!running && !fails && held === n && (
             <div className="pop-in mt-5 rounded-2xl bg-pass-soft p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-pass"><Mark state="pass" size={18} /> Every rule held</p>
-              <p className="mt-1.5 text-sm leading-relaxed">You can issue the client&rsquo;s Passport.</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-pass"><Mark state="pass" size={18} /> Every promise held</p>
+              <p className="mt-1.5 text-sm leading-relaxed">You can send the Passport.</p>
             </div>
           )}
         </aside>
@@ -536,27 +500,27 @@ export function ResultView({
         <Icon name="chevron" size={16} className="rotate-180" /> All results
       </button>
       <div>
-        <p className="inline-flex items-center gap-2 rounded-full bg-fail-soft py-1 pl-1 pr-3 text-sm font-semibold text-fail">
+        <p className="flex items-center gap-2 text-sm font-semibold text-fail">
           <Mark state="fail" size={20} /> Broke
         </p>
         <h2 className="headline mt-4 text-[2rem] sm:text-[2.6rem]">{rule.plain_text}</h2>
-        <p className="mt-3 text-muted">Signed in as {ev.actor}, FORGE asked the live app for data this person shouldn&rsquo;t see.</p>
+        <p className="mt-3 text-muted">Signed in as {ev.actor}, FORGE asked for something this person shouldn&rsquo;t see.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-[20px] bg-paper px-5 py-4">
-          <p className="text-sm text-muted">Should come back</p>
-          <p className="mt-1 text-xl font-semibold">{ev.expected}</p>
+          <p className="text-sm text-muted">Should see</p>
+          <p className="mt-1 text-xl font-semibold">{plainCount(ev.expected, rule.table_name)}</p>
         </div>
         <div className="rounded-[20px] bg-fail-soft px-5 py-4">
-          <p className="text-sm text-ink/75">Came back</p>
-          <p className="mt-1 text-xl font-semibold text-fail">{ev.observed}</p>
+          <p className="text-sm text-ink/75">Could see</p>
+          <p className="mt-1 text-xl font-semibold text-fail">{plainCount(ev.observed, rule.table_name)}</p>
         </div>
       </div>
 
       <section aria-label="What this means" className="rounded-[22px] border border-line-soft p-5 sm:p-6">
         <p className="flex items-center gap-2 text-sm text-muted">
-          <Icon name="spark" size={15} className="text-accent" /> What this means, written by FORGE AI from the evidence
+          <Icon name="spark" size={15} className="text-accent" /> What this means
         </p>
         {explained ? (
           <p className="fade-in mt-2.5 text-lg leading-relaxed">{result.impact}</p>
@@ -570,14 +534,11 @@ export function ResultView({
       </section>
 
       {explained && (
-        <section aria-label="Message for Lovable" className="pop-in relative isolate overflow-hidden rounded-[24px] bg-ink p-5 text-paper sm:p-7">
-          <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-3/4 opacity-50 [mask-image:radial-gradient(70%_90%_at_50%_100%,#000_10%,transparent_75%)]">
-            <div className="stripes-warm drift h-full w-full" />
-          </div>
+        <section aria-label="The fix, for Lovable" className="pop-in rounded-[24px] bg-ink p-5 text-paper sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-paper/75">Message for Lovable</p>
+            <p className="text-sm text-paper/75">The fix, for Lovable</p>
             <button type="button" onClick={onCopy} className={`pill-btn pill-glass min-h-10 px-4 ${tg(target, "copy")}`}>
-              <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy message"}
+              <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy the fix"}
             </button>
           </div>
           <p className="mt-4 text-lg leading-relaxed text-white">{result.fix_prompt}</p>
@@ -586,15 +547,14 @@ export function ResultView({
 
       <details className="group rounded-[22px] bg-paper p-5 sm:p-6">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium">
-          <Icon name="chevron" size={16} className="transition-transform duration-200 group-open:rotate-90" /> The evidence, with every value masked
+          <Icon name="chevron" size={16} className="transition-transform duration-200 group-open:rotate-90" /> Show the evidence <span className="font-normal text-muted">(private details hidden)</span>
         </summary>
         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
           <dt className="text-muted">Signed in as</dt><dd>{ev.actor}</dd>
-          <dt className="text-muted">Request</dt><dd className="hash">{ev.request}</dd>
-          <dt className="text-muted">Columns</dt><dd className="hash">{ev.columns.join(", ")}</dd>
-          <dt className="text-muted">First row</dt>
+          <dt className="text-muted">Asked for</dt><dd className="hash">{ev.request}</dd>
+          <dt className="text-muted">First thing back</dt>
           <dd className="hash">{ev.sample ? Object.entries(ev.sample).map(([k, v]) => <span key={k} className="block"><span className="text-muted">{k}</span> {v}</span>) : "None"}</dd>
-          <dt className="text-muted">Version</dt><dd className="hash">{ev.release}</dd>
+          <dt className="text-muted">Version</dt><dd>{versionOf(ev.release)}</dd>
         </dl>
       </details>
       {footer}
@@ -612,9 +572,9 @@ const PANEL: Record<LiveStatus["status"], { word: string; soft: string; word_c: 
 };
 
 const STATES: { id: LiveStatus["status"]; dot: string; text: string }[] = [
-  { id: "current", dot: "bg-pass-mark", text: "the live app is the version that was tested." },
-  { id: "out_of_date", dot: "bg-stale", text: "a new version went live after the proof." },
-  { id: "broken", dot: "bg-fail", text: "a later check on the live version broke a rule." },
+  { id: "current", dot: "bg-pass-mark", text: "the app is the version that was tested." },
+  { id: "out_of_date", dot: "bg-stale", text: "the app changed after the proof." },
+  { id: "broken", dot: "bg-fail", text: "a promise broke on the live app." },
 ];
 
 export function PassportScreen({
@@ -669,13 +629,13 @@ export function PassportScreen({
               stampKey={proof.slug}
               fields={[
                 { label: "Tested", value: date },
-                { label: "Version", value: proof.release_fingerprint, mono: true },
+                { label: "Version", value: versionOf(proof.release_fingerprint).replace("Version ", "") },
               ]}
               action={reverify}
             />
           </IPhone>
           <div aria-hidden className="pointer-events-none absolute -right-10 -top-9 hidden sm:block">
-            <div className="bob"><Seal size={112} date={date} muted={live.status !== "current" || checking} /></div>
+            <Seal size={112} date={date} muted={live.status !== "current" || checking} />
           </div>
         </div>
         <p className="mt-5 text-sm text-muted">What Brightpath sees on their phone</p>
@@ -685,10 +645,8 @@ export function PassportScreen({
         <ShareCard proof={proof} status={checking ? null : live.status} />
 
         <div className="rounded-[24px] border border-line-soft p-6 sm:p-7">
-          <p className="text-sm font-medium">Behind the Passport</p>
-          <p className="mt-2 leading-relaxed text-ink/80">
-            Each time the client opens the link, FORGE checks which version is live and compares it with the one it tested, <span className="hash text-ink">{proof.release_fingerprint}</span>.
-          </p>
+          <p className="text-sm font-medium">It checks itself</p>
+          <p className="mt-2 leading-relaxed text-ink/80">Each time Brightpath opens the link, FORGE checks that the app hasn&rsquo;t changed.</p>
           <ul className="mt-5 grid gap-2">
             {STATES.map((x) => {
               const on = !checking && live.status === x.id;
@@ -698,7 +656,7 @@ export function PassportScreen({
                   <span className="flex-1">
                     <span className={`font-semibold ${on ? PANEL[x.id].word_c : "text-ink"}`}>{PANEL[x.id].word}</span> when {x.text}
                   </span>
-                  {on && <span className="fade-in shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-ink">Now</span>}
+                  {on && <span className="fade-in shrink-0 text-xs font-semibold text-ink">Now</span>}
                 </li>
               );
             })}
@@ -740,7 +698,7 @@ function ShareCard({ proof, status }: { proof: Proof; status: LiveStatus["status
               <p className="text-xs text-white/75">Proof Passport</p>
               <p className="headline text-[1.25rem]">Brightpath Tutors</p>
             </div>
-            <Seal size={56} spin={false} muted={status !== "current"} />
+            <Seal size={56} muted={status !== "current"} />
           </div>
           <div className="px-4 py-3">
             <p className="text-sm font-medium">Built by {proof.freelancer_name || "Ade Studio"}. Status: {word}.</p>
@@ -751,12 +709,12 @@ function ShareCard({ proof, status }: { proof: Proof; status: LiveStatus["status
 
       <div className="mt-4 flex items-center gap-2 rounded-full border border-line-soft bg-white p-1.5 pl-4">
         <Icon name="link" size={16} className="shrink-0 text-accent" />
-        <span className="hash min-w-0 flex-1 truncate text-[0.8rem]">{link.replace(/^https?:\/\//, "")}</span>
+        <span className="min-w-0 flex-1 truncate text-[0.9rem]">{link.replace(/^https?:\/\//, "")}</span>
         <button type="button" onClick={() => void copy()} className="pill-btn pill-ink min-h-10 shrink-0 px-4">
           <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy link"}
         </button>
       </div>
-      <p className="mt-2.5 text-xs leading-relaxed text-muted">A sample link: in this demo the Passport lives on this screen only.</p>
+      <p className="mt-2.5 text-xs leading-relaxed text-muted">A sample link. In this demo, the Passport lives on this screen.</p>
     </section>
   );
 }
