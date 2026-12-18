@@ -1,5 +1,7 @@
 import "server-only";
 import { db, must } from "./db";
+import { reapStaleRuns } from "./data";
+import { Conflict } from "./http";
 import { decrypt } from "./crypto";
 import { discover, forgetDiscovery } from "./discover";
 import { outOfTime, runRule } from "./checks";
@@ -23,6 +25,7 @@ interface AccountRow {
 
 /** Discover the current release, then create the run row. The checks themselves run in executeRun. */
 export async function createRun(projectId: string, opts: { autoProof: boolean }): Promise<Run> {
+  await reapStaleRuns(projectId);
   const project = must(await db().from("projects").select("*").eq("id", projectId).single<Project>(), "Project");
   if (!project.target_supabase_url || !project.target_public_key) {
     throw new RunError("Run Discover first: FORGE needs the app's Supabase address and public key.");
@@ -35,21 +38,20 @@ export async function createRun(projectId: string, opts: { autoProof: boolean })
     throw new RunError(e instanceof Error ? e.message : "Couldn't read the app.");
   });
 
-  const run = must(
-    await db()
-      .from("runs")
-      .insert({
-        project_id: projectId,
-        release_fingerprint: found.fingerprint,
-        status: "running",
-        secrets_findings: found.secrets,
-        auto_proof: opts.autoProof,
-      })
-      .select("*")
-      .single<Run>(),
-    "Create run",
-  );
-  return run;
+  const created = await db()
+    .from("runs")
+    .insert({
+      project_id: projectId,
+      release_fingerprint: found.fingerprint,
+      status: "running",
+      secrets_findings: found.secrets,
+      auto_proof: opts.autoProof,
+    })
+    .select("*")
+    .single<Run>();
+  // Unique index runs_one_running_per_project.
+  if (created.error?.code === "23505") throw new Conflict("A run is already going for this project. Wait for it to finish.");
+  return must(created, "Create run");
 }
 
 export async function executeRun(runId: string): Promise<void> {

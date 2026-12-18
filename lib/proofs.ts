@@ -18,18 +18,20 @@ export async function issueProof(runId: string): Promise<Proof> {
   if (existing.data) return existing.data;
 
   const project = must(await db().from("projects").select("freelancer_name").eq("id", run.project_id).single<Pick<Project, "freelancer_name">>(), "Project");
-  return must(
-    await db()
-      .from("proofs")
-      .insert({
-        project_id: run.project_id,
-        run_id: run.id,
-        release_fingerprint: run.release_fingerprint,
-        slug: randomSlug(),
-        freelancer_name: project.freelancer_name,
-      })
-      .select("*")
-      .single<Proof>(),
-    "Create proof",
-  );
+  const created = await db()
+    .from("proofs")
+    .insert({
+      project_id: run.project_id,
+      run_id: run.id,
+      release_fingerprint: run.release_fingerprint,
+      slug: randomSlug(),
+      freelancer_name: project.freelancer_name,
+    })
+    .select("*")
+    .single<Proof>();
+  // Another request issued this run's proof first: return that one.
+  if (created.error?.code === "23505") {
+    return must(await db().from("proofs").select("*").eq("run_id", runId).single<Proof>(), "Proof");
+  }
+  return must(created, "Create proof");
 }

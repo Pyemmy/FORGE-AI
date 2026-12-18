@@ -35,3 +35,22 @@ alter table results
   add constraint results_rule_id_fkey
   foreign key (rule_id) references rules(id)
   on delete no action deferrable initially deferred;
+
+-- 2. One running run per project, one proof per run.
+-- Close abandoned runs first, or the index can't be built. If it still fails because two
+-- runs are going right now, wait three minutes and run this file again.
+update runs
+set status = 'error',
+    error_message = 'The run stopped before it finished. Run it again.',
+    finished_at = now()
+where status = 'running' and started_at < now() - interval '3 minutes';
+
+create unique index if not exists runs_one_running_per_project on runs(project_id) where status = 'running';
+
+-- Keep the oldest proof of each run.
+delete from proofs p
+using proofs older
+where older.run_id = p.run_id
+  and (older.created_at, older.id) < (p.created_at, p.id);
+
+create unique index if not exists proofs_run_unique on proofs(run_id);
