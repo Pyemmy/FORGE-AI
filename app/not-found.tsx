@@ -10,7 +10,7 @@ export default function NotFound() {
         If someone sent you a Proof Passport link, check that it was copied in full. Passport links end in a short code, like /p/k7m2qx9a.
       </p>
       <p className="mt-8">
-        <Link href="/demo" className="link">Go to FORGE</Link>
+        <Link href="/" className="link">Go to FORGE</Link>
       </p>
     </main>
   );

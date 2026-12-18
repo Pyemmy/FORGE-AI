@@ -27,7 +27,7 @@ export function Faq() {
             answers.
           </h2>
           <p className="mt-5 max-w-[22rem] text-[1.05rem] leading-relaxed text-muted">Still curious? The guided demo shows it all in three minutes.</p>
-          <Go href="/demo/tour" className="mt-3 text-rust">
+          <Go href="/tour" className="mt-3 text-rust">
             Start the guided demo
           </Go>
         </div>

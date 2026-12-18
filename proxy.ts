@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, isValidSession } from "./lib/session";
 
-// The dashboard (/projects) and its API sit behind the passcode. The landing page,
-// the guided demo, Passports and the unlock screen are public. "/" redirects to
-// /demo in next.config.ts before this runs.
+// The dashboard (/projects) and its API sit behind the passcode. The landing page
+// (/), the guided demo (/tour), sample Passports (/demo/p/…), real Passports
+// (/p/…) and the unlock screen are public.
 export async function proxy(req: NextRequest) {
   if (await isValidSession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
   const { pathname, search } = req.nextUrl;
@@ -17,5 +17,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!p/|demo|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
+  matcher: ["/((?!$|p/|demo/|tour$|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
 };

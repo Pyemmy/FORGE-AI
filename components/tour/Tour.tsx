@@ -331,7 +331,7 @@ export function Tour() {
   return (
     <div className="relative flex h-dvh flex-col overflow-hidden bg-white">
       <header className="relative flex h-16 shrink-0 items-center gap-3 px-4 sm:h-[4.5rem] sm:px-6">
-        <Link href="/demo" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
+        <Link href="/" aria-label="FORGE AI, leave the demo" className="inline-flex min-h-11 items-center">
           <Logo height={18} markClass="text-accent" />
         </Link>
         <span className="hidden text-sm text-muted xl:inline">Made-up demo data</span>
@@ -343,7 +343,7 @@ export function Tour() {
           </div>
         </div>
         <span className="hidden text-sm text-muted md:inline">{counter}</span>
-        <Link href="/demo" className="pill-btn pill-ghost min-h-10 px-4">
+        <Link href="/" className="pill-btn pill-ghost min-h-10 px-4">
           Leave
         </Link>
       </header>
@@ -540,7 +540,7 @@ function Finish({ proofTime, onReplay, compact = false }: { proofTime: number | 
         <button type="button" onClick={onReplay} className="pill-btn pill-glass flex-1">
           <Icon name="refresh" size={16} /> Replay
         </button>
-        <Link href="/demo" className="pill-btn pill-accent flex-1">
+        <Link href="/" className="pill-btn pill-accent flex-1">
           Back to FORGE AI
         </Link>
       </div>

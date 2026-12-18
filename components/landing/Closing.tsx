@@ -34,7 +34,7 @@ function Invite() {
         </h2>
         <p className="mx-auto mt-6 max-w-[24rem] text-[1.05rem] text-white/65">Three minutes. No sign-up.</p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
-          <Cta href="/demo/tour">Start the guided demo</Cta>
+          <Cta href="/tour">Start the guided demo</Cta>
           <a href="#how" className="go text-white/85 hover:text-white">
             How it works <Icon name="arrow" size={16} />
           </a>
@@ -394,7 +394,7 @@ export function Footer() {
             <p className="foot-mono text-white/45">Try it</p>
             <p className="mt-5 text-[1.02rem] font-medium text-white lg:text-[1.08rem]">The guided demo</p>
             <p className="mt-2 text-[1.02rem] text-white/60 lg:text-[1.08rem]">About three minutes. No sign-up.</p>
-            <Cta href="/demo/tour" small className="mt-7">
+            <Cta href="/tour" small className="mt-7">
               Start the demo
             </Cta>
           </div>

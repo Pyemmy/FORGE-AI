@@ -12,9 +12,9 @@ const nextConfig: NextConfig = {
         destination: "https://useforgeai.vercel.app/:path*",
         permanent: false,
       },
-      // The main address opens the landing page. The freelancer dashboard lives
-      // at /projects behind the team passcode.
-      { source: "/", destination: "/demo", permanent: false },
+      // The landing page used to live at /demo and the guided demo at /demo/tour.
+      { source: "/demo", destination: "/", permanent: false },
+      { source: "/demo/tour", destination: "/tour", permanent: false },
     ];
   },
   async headers() {

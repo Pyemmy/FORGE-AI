@@ -44,7 +44,7 @@ export function SharedPassportView({ data, client, builder }: { data: SharedPass
         <span className="flex items-center gap-2 text-[0.95rem] font-semibold">
           <BrandMark size={18} className="text-accent" /> Proof Passport
         </span>
-        <Link href="/demo/tour" className="inline-flex min-h-9 items-center rounded-full bg-paper-2 px-3.5 text-[0.8rem] font-medium text-ink transition-colors hover:bg-line-soft">
+        <Link href="/tour" className="inline-flex min-h-9 items-center rounded-full bg-paper-2 px-3.5 text-[0.8rem] font-medium text-ink transition-colors hover:bg-line-soft">
           Demo sample
         </Link>
       </header>
@@ -108,7 +108,7 @@ export function SharedPassportView({ data, client, builder }: { data: SharedPass
           <p className="mt-2 text-[0.9rem] leading-relaxed text-white/70">
             {client} and everyone in it are made up. A real Passport checks the live app again every time it&rsquo;s opened. This sample shows the status from the moment the link was sent.
           </p>
-          <Cta href="/demo/tour" small className="mt-5">
+          <Cta href="/tour" small className="mt-5">
             Try the guided demo
           </Cta>
         </section>

@@ -207,7 +207,7 @@ export function Nav() {
           </div>
           <Bridge className="hidden lg:block" />
           <div className="relative z-10 hidden h-16 items-center rounded-full bg-ink p-[10px] lg:flex">
-            <Cta href="/demo/tour" small>
+            <Cta href="/tour" small>
               Try the demo
             </Cta>
           </div>
@@ -231,7 +231,7 @@ export function Nav() {
           </div>
           <Bridge className="lg:hidden" />
           <div className="relative z-10 grid h-14 w-14 place-items-center rounded-full bg-ink lg:hidden">
-            <Link href="/demo/tour" aria-label="Start the guided demo" className="grid h-11 w-11 place-items-center rounded-full bg-accent-strong text-white transition-colors hover:bg-rust">
+            <Link href="/tour" aria-label="Start the guided demo" className="grid h-11 w-11 place-items-center rounded-full bg-accent-strong text-white transition-colors hover:bg-rust">
               <Icon name="arrow" size={18} />
             </Link>
           </div>
@@ -265,7 +265,7 @@ export function Nav() {
             })}
           </ul>
           <div className="mt-2 border-t border-white/10 px-1 pb-1 pt-3">
-            <Cta href="/demo/tour" className="w-full [&>.cta-pill]:flex-1">
+            <Cta href="/tour" className="w-full [&>.cta-pill]:flex-1">
               Start the guided demo
             </Cta>
             <p className="pb-1 pt-3 text-center text-[0.85rem] text-white/60">About three minutes. No sign-up.</p>
@@ -321,7 +321,7 @@ export function StickyCta() {
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0"
       }`}
     >
-      <Cta href="/demo/tour" className="w-full [&>.cta-pill]:flex-1">
+      <Cta href="/tour" className="w-full [&>.cta-pill]:flex-1">
         Start the guided demo
       </Cta>
     </div>
