@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { reapStaleRuns } from "./data";
 import { discoverCached } from "./discover";
 import { decideLiveStatus } from "./living";
 import type { LiveStatus, Project, Proof, ProjectStatus, Run } from "./types";
@@ -12,6 +13,7 @@ export type { LiveStatus };
  * hear about a proven failure before they hear about a newer, unchecked release.
  */
 export async function proofStatus(proof: Proof, project: Pick<Project, "id" | "app_url">): Promise<LiveStatus> {
+  await reapStaleRuns(project.id);
   const checkedAt = new Date().toISOString();
   let current: string;
   try {

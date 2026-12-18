@@ -1,6 +1,7 @@
 import "server-only";
 import { db, must } from "./db";
 import { NotFound } from "./http";
+import { isStale, STALE_RUN_MS } from "./living";
 import type { Project, Proof, Result, Rule, Run, TestAccount } from "./types";
 
 export async function getProject(id: string): Promise<Project> {
@@ -50,15 +51,35 @@ export async function removeRules(ids: string[]): Promise<void> {
   }
 }
 
+/** Closes runs whose function was killed, so no screen waits on them forever. */
+export async function reapStaleRuns(projectId: string): Promise<void> {
+  const { error } = await db()
+    .from("runs")
+    .update({ status: "error", error_message: "The run stopped before it finished. Run it again.", finished_at: new Date().toISOString() })
+    .eq("project_id", projectId)
+    .eq("status", "running")
+    .lt("started_at", new Date(Date.now() - STALE_RUN_MS).toISOString());
+  if (error) throw new Error(`Close stale runs: ${error.message}`);
+}
+
 export async function getRuns(projectId: string, limit = 10): Promise<Run[]> {
+  await reapStaleRuns(projectId);
   return must(await db().from("runs").select("*").eq("project_id", projectId).order("started_at", { ascending: false }).limit(limit).returns<Run[]>(), "Runs");
 }
 
-export async function getRun(id: string): Promise<Run> {
+async function loadRun(id: string): Promise<Run> {
   const { data, error } = await db().from("runs").select("*").eq("id", id).maybeSingle<Run>();
   if (error) throw new Error(error.message);
   if (!data) throw new NotFound("That run doesn't exist.");
   return data;
+}
+
+export async function getRun(id: string): Promise<Run> {
+  const run = await loadRun(id);
+  // The run screen polls this every second: write only when there's something to close.
+  if (!isStale(run, Date.now())) return run;
+  await reapStaleRuns(run.project_id);
+  return loadRun(id);
 }
 
 export async function getResults(runId: string): Promise<Result[]> {

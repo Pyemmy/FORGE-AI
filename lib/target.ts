@@ -37,16 +37,20 @@ export interface TargetSession {
 export async function openTarget(url: string, key: string, inputs: SignInInput[]): Promise<TargetSession> {
   const anon = freshClient(url, key);
   const clients = new Map<string, SupabaseClient>();
-  const accounts: AccountState[] = [];
-  for (const input of inputs) {
-    const r = await signIn(url, key, input.email, input.password).catch((e: unknown) => ({
-      client: null,
-      userId: null,
-      error: e instanceof Error ? e.message : "Sign-in failed",
-    }));
-    if (r.client) clients.set(input.label, r.client);
-    accounts.push({ label: input.label, role: input.role, userId: r.userId, signInError: r.error });
-  }
+  const signIns = await Promise.all(
+    inputs.map((input) =>
+      signIn(url, key, input.email, input.password).catch((e: unknown) => ({
+        client: null,
+        userId: null,
+        error: e instanceof Error ? e.message : "Sign-in failed",
+      })),
+    ),
+  );
+  const accounts: AccountState[] = inputs.map((input, i) => {
+    const r = signIns[i];
+    if (r?.client) clients.set(input.label, r.client);
+    return { label: input.label, role: input.role, userId: r?.userId ?? null, signInError: r ? r.error : "Sign-in failed" };
+  });
 
   const query: QueryFn = async (as, table, filter, limit) => {
     const client = as === null ? anon : clients.get(as);

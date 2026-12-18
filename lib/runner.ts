@@ -2,13 +2,16 @@ import "server-only";
 import { db, must } from "./db";
 import { decrypt } from "./crypto";
 import { discover, forgetDiscovery } from "./discover";
-import { runRule } from "./checks";
+import { outOfTime, runRule } from "./checks";
 import { openTarget } from "./target";
 import { explainFailure } from "./ai/explainFailure";
 import { issueProof } from "./proofs";
 import type { Project, Rule, Run, Result, Outcome } from "./types";
 
 export class RunError extends Error {}
+
+/** The route is stopped after 60 s; this leaves time to save what the run found. */
+const RUN_BUDGET_MS = 48_000;
 
 interface AccountRow {
   id: string;
@@ -50,6 +53,7 @@ export async function createRun(projectId: string, opts: { autoProof: boolean })
 }
 
 export async function executeRun(runId: string): Promise<void> {
+  const deadline = Date.now() + RUN_BUDGET_MS;
   const run = must(await db().from("runs").select("*").eq("id", runId).single<Run>(), "Run");
   try {
     const project = must(await db().from("projects").select("*").eq("id", run.project_id).single<Project>(), "Project");
@@ -78,7 +82,10 @@ export async function executeRun(runId: string): Promise<void> {
 
     const outcomes: { rule: Rule; outcome: Outcome; resultId: string }[] = [];
     for (const rule of rules) {
-      const r = await runRule(rule, target.accounts, target.query, run.release_fingerprint);
+      const r =
+        Date.now() > deadline
+          ? outOfTime(rule, run.release_fingerprint)
+          : await runRule(rule, target.accounts, target.query, run.release_fingerprint);
       const inserted = must(
         await db()
           .from("results")
@@ -101,7 +108,8 @@ export async function executeRun(runId: string): Promise<void> {
     const anyFail = outcomes.some((o) => o.outcome === "fail") || run.secrets_findings.length > 0;
     const anyError = outcomes.some((o) => o.outcome === "error");
     const status = anyFail ? "failed" : anyError ? "error" : "passed";
-    await db().from("runs").update({ status, finished_at: new Date().toISOString() }).eq("id", run.id);
+    // Only if it's still running: a run already closed as stale stays closed.
+    await db().from("runs").update({ status, finished_at: new Date().toISOString() }).eq("id", run.id).eq("status", "running");
 
     if (status === "passed" && run.auto_proof) {
       await issueProof(run.id).catch(() => undefined);
@@ -113,6 +121,10 @@ export async function executeRun(runId: string): Promise<void> {
       outcomes
         .filter((o) => o.outcome === "fail")
         .map(async (o) => {
+          if (Date.now() > deadline) {
+            await db().from("results").update({ explain_status: "failed" }).eq("id", o.resultId);
+            return;
+          }
           const saved = must(await db().from("results").select("*").eq("id", o.resultId).single<Result>(), "Result");
           const actorRole = target.accounts.find((a) => a.label === saved.evidence.actor)?.role ?? "";
           try {
@@ -131,7 +143,8 @@ export async function executeRun(runId: string): Promise<void> {
         error_message: e instanceof Error ? e.message : "The run stopped unexpectedly.",
         finished_at: new Date().toISOString(),
       })
-      .eq("id", run.id);
+      .eq("id", run.id)
+      .eq("status", "running");
   }
 }
 
