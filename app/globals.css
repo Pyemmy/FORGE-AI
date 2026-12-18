@@ -468,3 +468,60 @@
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 /* Things that arrive after the door opens. */
 .after-intro { animation: rise-in 900ms var(--ease-out) calc(1.05s + var(--d, 0ms)) both; }
+
+/* The nav's pinched join: a short dark strip with a bite out of its top and bottom, tucked under two capsules. */
+.nav-bridge {
+  -webkit-mask:
+    radial-gradient(circle 18px at 50% -2px, transparent 96%, #000 100%) top / 100% 50% no-repeat,
+    radial-gradient(circle 18px at 50% calc(100% + 2px), transparent 96%, #000 100%) bottom / 100% 50% no-repeat;
+  mask:
+    radial-gradient(circle 18px at 50% -2px, transparent 96%, #000 100%) top / 100% 50% no-repeat,
+    radial-gradient(circle 18px at 50% calc(100% + 2px), transparent 96%, #000 100%) bottom / 100% 50% no-repeat;
+}
+
+/* Trust card: receipt rows rise in one after another, the pill fills as a timer, a stamp lands, a scan line passes. */
+.rise-step { animation: rise-in 520ms var(--ease-out) var(--d, 0ms) both; }
+.fill-x { animation-name: fill-x; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stamp { transform: rotate(-8deg); animation: stamp 700ms var(--ease-spring) 640ms both; }
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.7) rotate(-16deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+.scan { animation: scan 2.8s cubic-bezier(0.45, 0, 0.55, 1) 400ms infinite; }
+@keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(20rem); } }
+[data-paused="true"] .scan { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .rise-step, .stamp { animation: none; }
+  .scan { display: none; }
+}
+
+/* Footer: small mono lines, as on the reference studio site. */
+.foot-mono {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Made for cards: screens pop up out of the folder once, then fan out on hover or tap. */
+.fan > span {
+  transform: var(--rest);
+  transition: transform 900ms var(--ease-spring) var(--d, 0ms);
+}
+.fan[data-seen="false"] > span { transform: var(--tuck); }
+.fan[data-open="true"] > span {
+  transform: var(--open);
+  transition: transform 700ms var(--ease-out);
+}
+@media (hover: hover) {
+  .group:hover .fan > span {
+    transform: var(--open);
+    transition: transform 700ms var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan > span, .fan[data-seen="false"] > span { transform: var(--rest); transition: none; }
+}

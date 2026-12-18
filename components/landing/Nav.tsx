@@ -33,25 +33,42 @@ function House({ size = 15 }: { size?: number }) {
 
 const ITEMS = [{ href: "#home", label: "Home" }, ...LINKS];
 
-/** Which linked section is in the middle of the screen, or "" when the middle holds a section with no link. */
+/**
+ * The section you are in: the last linked one whose top has passed 40% of the way down the screen.
+ * The links are in page order, so scrolling down only ever moves the highlight one step to the right.
+ */
 function useActive(): string {
   const [active, setActive] = useState("#home");
   useEffect(() => {
-    const inView = new Set<string>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => (e.isIntersecting ? inView.add(`#${e.target.id}`) : inView.delete(`#${e.target.id}`)));
-        setActive(ITEMS.find((l) => inView.has(l.href))?.href ?? "");
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    ITEMS.forEach((l) => {
-      const el = document.querySelector(l.href);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let now = "#home";
+      for (const l of ITEMS) {
+        const el = document.querySelector(l.href);
+        if (el && el.getBoundingClientRect().top <= line) now = l.href;
+      }
+      setActive(now);
+    };
+    const on = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
   return active;
+}
+
+/** The pinched join between two capsules of the nav, so they read as one soft shape. */
+function Bridge({ className = "" }: { className?: string }) {
+  return <span aria-hidden className={`nav-bridge relative z-0 -mx-[10px] h-full w-7 shrink-0 bg-ink ${className}`} />;
 }
 
 /**
@@ -94,9 +111,7 @@ export function Nav() {
     const p = pill.current;
     if (!ul || !p) return;
     // Measure the list item: the link's own offset is relative to it, not to the list.
-    const li = active ? ul.querySelector<HTMLElement>(`a[href="${active}"]`)?.parentElement : null;
-    // Between linked sections the pill fades where it is, rather than pointing at the wrong one.
-    p.style.opacity = li ? "1" : "0";
+    const li = ul.querySelector<HTMLElement>(`a[href="${active}"]`)?.parentElement;
     if (!li) return;
     p.style.width = `${li.offsetWidth}px`;
     p.style.transform = `translateX(${li.offsetLeft}px)`;
@@ -120,7 +135,7 @@ export function Nav() {
       if (e.key === "Escape") setOpen(false);
     };
     const onWide = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+      if (window.innerWidth >= 1024) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onWide);
@@ -146,58 +161,80 @@ export function Nav() {
       <div
         aria-hidden
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 bg-ink/30 transition-opacity duration-300 md:hidden ${open ? "pointer-events-auto opacity-100" : "opacity-0"}`}
+        className={`fixed inset-0 bg-ink/30 transition-opacity duration-300 lg:hidden ${open ? "pointer-events-auto opacity-100" : "opacity-0"}`}
       />
 
       <div className="relative flex justify-center px-3 pt-3 sm:pt-4">
-        <nav aria-label="Main" className="pointer-events-auto flex items-center gap-1 rounded-full bg-ink p-1.5 text-white">
-          <a href="#top" onClick={home} aria-label="FORGE AI, back to the top" className="grid h-11 w-11 place-items-center rounded-full bg-ink-2 transition-colors hover:bg-[#383838]">
-            <BrandMark size={19} className="text-accent" />
-          </a>
-
-          <ul ref={list} className="relative hidden items-center px-1 md:flex">
-            <li ref={pill} aria-hidden className="absolute left-0 top-0 h-full rounded-full bg-white transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-            {ITEMS.map((l) => {
-              const on = active === l.href;
-              return (
-                <li key={l.href} className="relative">
-                  <a
-                    href={l.href}
-                    onClick={l.href === "#home" ? home : undefined}
-                    aria-current={on ? "location" : undefined}
-                    className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[0.875rem] font-medium transition-colors duration-300 ${on ? "text-ink" : "text-white/70 hover:text-white"}`}
-                  >
-                    {l.href === "#home" && <House />}
-                    {l.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-
-          <span aria-hidden className="mx-1 hidden h-5 w-px bg-white/15 md:block" />
-          <Cta href="/demo/tour" small className="hidden md:inline-flex">
-            Try the demo
-          </Cta>
-
-          {/* phones */}
-          <button
-            ref={button}
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-11 items-center gap-2.5 rounded-full bg-ink-2 pl-4 pr-3.5 text-[0.95rem] font-medium md:hidden"
+        {/* Separate capsules joined by soft pinches, as on a studio site: the mark, the sections, the demo. */}
+        <nav aria-label="Main" className="pointer-events-auto flex h-14 items-center text-white lg:h-16">
+          <a
+            href="#top"
+            onClick={home}
+            aria-label="FORGE AI, back to the top"
+            className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink transition-colors hover:bg-ink-2 lg:h-16 lg:w-16"
           >
-            {open ? "Close" : "Menu"}
-            <span aria-hidden className="relative block h-3 w-4">
-              <span className={`absolute left-0 top-0 h-[1.75px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "translate-y-[5px] rotate-45" : ""}`} />
-              <span className={`absolute bottom-0 left-0 h-[1.75px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "-translate-y-[5.25px] -rotate-45" : ""}`} />
-            </span>
-          </button>
-          <Link href="/demo/tour" aria-label="Start the guided demo" className="grid h-11 w-11 place-items-center rounded-full bg-accent-strong transition-colors hover:bg-rust md:hidden">
-            <Icon name="arrow" size={18} />
-          </Link>
+            <BrandMark size={22} className="text-accent lg:hidden" />
+            <BrandMark size={26} className="hidden text-accent lg:block" />
+          </a>
+          <Bridge />
+
+          {/* wide screens: the sections, with a white pill under the one you are in */}
+          <div className="relative z-10 hidden h-16 items-center rounded-full bg-ink p-[7px] lg:flex">
+            <ul ref={list} className="relative flex h-full items-center rounded-full border border-white/10 p-[3px]">
+              <li ref={pill} aria-hidden className="absolute bottom-[3px] left-0 top-[3px] rounded-full bg-white transition-[transform,width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+              {ITEMS.map((l, i) => {
+                const on = active === l.href;
+                const nextOn = ITEMS[i + 1]?.href === active;
+                return (
+                  <li key={l.href} className="relative flex h-full items-center">
+                    <a
+                      href={l.href}
+                      onClick={l.href === "#home" ? home : undefined}
+                      aria-current={on ? "location" : undefined}
+                      className={`relative inline-flex h-full items-center gap-2 rounded-full px-[18px] text-[0.98rem] font-medium tracking-[-0.005em] transition-colors duration-300 ${on ? "text-ink" : "text-white/70 hover:text-white"}`}
+                    >
+                      {l.href === "#home" && <House size={17} />}
+                      {l.label}
+                    </a>
+                    {/* a hairline between sections, hidden where it would touch the pill */}
+                    {i < ITEMS.length - 1 && (
+                      <span aria-hidden className={`h-5 w-px bg-white/15 transition-opacity duration-300 ${on || nextOn ? "opacity-0" : "opacity-100"}`} />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <Bridge className="hidden lg:block" />
+          <div className="relative z-10 hidden h-16 items-center rounded-full bg-ink p-[10px] lg:flex">
+            <Cta href="/demo/tour" small>
+              Try the demo
+            </Cta>
+          </div>
+
+          {/* phones and tablets: the menu, then the demo */}
+          <div className="relative z-10 flex h-14 items-center rounded-full bg-ink p-[6px] lg:hidden">
+            <button
+              ref={button}
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex h-full items-center gap-3 rounded-full border border-white/10 pl-5 pr-4 text-[1rem] font-medium"
+            >
+              {open ? "Close" : "Menu"}
+              <span aria-hidden className="relative block h-3 w-4">
+                <span className={`absolute left-0 top-0 h-[1.75px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "translate-y-[5px] rotate-45" : ""}`} />
+                <span className={`absolute bottom-0 left-0 h-[1.75px] w-full rounded-full bg-current transition-transform duration-300 ${open ? "-translate-y-[5.25px] -rotate-45" : ""}`} />
+              </span>
+            </button>
+          </div>
+          <Bridge className="lg:hidden" />
+          <div className="relative z-10 grid h-14 w-14 place-items-center rounded-full bg-ink lg:hidden">
+            <Link href="/demo/tour" aria-label="Start the guided demo" className="grid h-11 w-11 place-items-center rounded-full bg-accent-strong text-white transition-colors hover:bg-rust">
+              <Icon name="arrow" size={18} />
+            </Link>
+          </div>
         </nav>
 
         {/* phones: a dark panel drops out of the capsule */}
@@ -205,7 +242,7 @@ export function Nav() {
           id="mobile-menu"
           ref={panel}
           inert={!open}
-          className={`pointer-events-auto absolute inset-x-3 top-[calc(100%+0.5rem)] origin-top rounded-[30px] bg-ink p-2 text-white transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:hidden ${
+          className={`pointer-events-auto absolute inset-x-3 top-[calc(100%+0.5rem)] origin-top rounded-[30px] bg-ink p-2 text-white transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden ${
             open ? "scale-100 opacity-100" : "pointer-events-none -translate-y-3 scale-[0.97] opacity-0"
           }`}
         >
@@ -258,12 +295,17 @@ export function StickyCta() {
     const on = () => {
       if (!frame) frame = requestAnimationFrame(read);
     };
-    const end = document.getElementById("closing");
-    const io = new IntersectionObserver((e) => {
-      ending = e.some((x) => x.isIntersecting);
+    // Hidden while the invitation card or the footer is on screen: they carry the same action.
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const x of entries) {
+        if (x.isIntersecting) seen.add(x.target);
+        else seen.delete(x.target);
+      }
+      ending = seen.size > 0;
       sync();
     });
-    if (end) io.observe(end);
+    document.querySelectorAll("[data-end]").forEach((el) => io.observe(el));
     read();
     window.addEventListener("scroll", on, { passive: true });
     return () => {
@@ -275,7 +317,7 @@ export function StickyCta() {
   return (
     <div
       inert={!show}
-      className={`fixed inset-x-3 bottom-3 z-40 rounded-full bg-ink p-1.5 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:hidden ${
+      className={`fixed inset-x-3 bottom-3 z-40 rounded-full bg-ink p-1.5 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[140%] opacity-0"
       }`}
     >

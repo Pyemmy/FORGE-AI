@@ -127,12 +127,15 @@ const STEPS: Step[] = [
     text: "It signs in as pretend users and tries every door.",
     wide: [250, 370],
     phone: [110, 350],
+    // Three small faces on a tile the same size as the other steps, so they never reach the words beside them.
     icon: (
-      <span className="flex -space-x-3 rounded-full bg-white p-1.5">
-        {["Parent A", "Tutor", "Parent B"].map((n) => (
-          <Face key={n} name={n} size={40} ring />
-        ))}
-      </span>
+      <Tile>
+        <span className="flex -space-x-2">
+          {["Parent A", "Tutor", "Parent B"].map((n) => (
+            <Face key={n} name={n} size={24} ring />
+          ))}
+        </span>
+      </Tile>
     ),
   },
   {
@@ -154,7 +157,7 @@ const STEPS: Step[] = [
     text: "Your client gets one link. It opens on any phone.",
     wide: [250, 880],
     phone: [110, 870],
-    icon: <Seal size={76} />,
+    icon: <Seal size={64} />,
   },
 ];
 

@@ -38,9 +38,10 @@ export const BRIEF_LINES = [
 ] as const;
 
 /** The page's sections, for the nav, the phone menu and the footer. */
+// In the order the sections appear on the page, so the nav's highlight only ever steps forward.
 export const LINKS = [
   { href: "#how", label: "How it works" },
-  { href: "#living-proof", label: "Living Proof" },
   { href: "#passport", label: "The Passport" },
+  { href: "#living-proof", label: "Living Proof" },
   { href: "#questions", label: "Questions" },
 ] as const;

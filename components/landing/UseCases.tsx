@@ -1,5 +1,8 @@
+"use client";
+import { useRef, useState } from "react";
 import { Icon } from "@/components/marks";
 import { Face } from "./device";
+import { useSeen } from "./hooks";
 import { Go, SectionHead } from "./ui";
 
 /**
@@ -113,31 +116,56 @@ function Screen({ app, ghost = false }: { app: App; ghost?: boolean }) {
   );
 }
 
-const EASE = "duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]";
+/**
+ * Where each screen sits: tucked into the folder until the card comes into view, at rest once it
+ * has popped up, and fanned out on hover or tap. Positions are from the stage's centre line.
+ */
+const FAN = [
+  { tuck: "translate(-56%, 118px) rotate(-2deg)", rest: "translate(-62%, 0) rotate(-7deg)", open: "translate(-86%, -6px) rotate(-13deg)", d: "0ms" },
+  { tuck: "translate(-44%, 118px) rotate(2deg)", rest: "translate(-38%, 0) rotate(7deg)", open: "translate(-14%, -6px) rotate(13deg)", d: "90ms" },
+  { tuck: "translate(-50%, 132px)", rest: "translate(-50%, 0)", open: "translate(-50%, -14px)", d: "180ms" },
+];
 
 function Card({ app }: { app: App }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const seen = useSeen(ref, 0.3);
+  const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((o) => !o);
+
   return (
-    <li className="group overflow-hidden rounded-[28px] bg-paper-2 p-3 sm:p-4">
-      {/* the folder's contents: three screens that fan out on hover. The stage is tall enough that
-          every row of the front screen ends above the tab, so nothing is ever cut through. */}
-      <div aria-hidden className="relative h-[246px]">
-        <span className={`absolute left-1/2 top-8 block h-[170px] w-[56%] -translate-x-[62%] -rotate-[7deg] transition-transform ${EASE} group-hover:-translate-x-[80%] group-hover:-translate-y-1 group-hover:-rotate-[11deg] sm:w-[50%]`}>
-          <Screen app={app} ghost />
-        </span>
-        <span className={`absolute left-1/2 top-8 block h-[170px] w-[56%] -translate-x-[38%] rotate-[7deg] transition-transform ${EASE} group-hover:-translate-x-[20%] group-hover:-translate-y-1 group-hover:rotate-[11deg] sm:w-[50%]`}>
-          <Screen app={app} ghost />
-        </span>
-        <span className={`absolute left-1/2 top-4 block h-[200px] w-[64%] -translate-x-1/2 transition-transform ${EASE} group-hover:-translate-y-2 sm:w-[54%]`}>
-          <Screen app={app} />
-        </span>
+    <li ref={ref} className="group overflow-hidden rounded-[28px] bg-paper-2 p-3 sm:p-4">
+      {/* The folder's contents: three screens that pop up out of it the first time the card is on
+          screen, and fan out on hover or tap. The stage is tall enough that every row of the front
+          screen ends above the tab, so nothing is ever cut through. */}
+      <div aria-hidden onClick={toggle} className="fan relative h-[246px] cursor-pointer" data-seen={seen} data-open={open}>
+        {FAN.map((f, n) => (
+          <span
+            key={n}
+            className={`absolute left-1/2 block ${n === 2 ? "top-4 h-[200px] w-[64%] sm:w-[54%]" : "top-8 h-[170px] w-[56%] sm:w-[50%]"}`}
+            style={{ ["--tuck" as string]: f.tuck, ["--rest" as string]: f.rest, ["--open" as string]: f.open, ["--d" as string]: f.d }}
+          >
+            <Screen app={app} ghost={n < 2} />
+          </span>
+        ))}
       </div>
 
       {/* the folder's front: a tab with the kind of app, and the words */}
       <div className="relative z-10 -mt-12">
         <p className="inline-block rounded-t-[16px] bg-white px-4 pb-1 pt-2.5 text-[0.8rem] font-medium text-muted">{app.kind}</p>
-        <div className="rounded-[20px] rounded-tl-none bg-white p-5 sm:p-6">
-          <h3 className="text-[1.25rem] font-semibold leading-tight tracking-[-0.015em] sm:text-[1.35rem]">{app.title}</h3>
-          <p className="mt-1 text-[0.9rem] text-muted">{app.who}</p>
+        <div className="relative rounded-[20px] rounded-tl-none bg-white p-5 sm:p-6">
+          <button
+            type="button"
+            aria-pressed={open}
+            onClick={toggle}
+            className={`absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full text-white transition-[background-color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:right-5 sm:top-5 ${
+              open ? "rotate-45 bg-accent-strong" : "bg-ink [@media(hover:hover)]:group-hover:-rotate-45"
+            }`}
+          >
+            <span className="sr-only">{`Fan out the ${app.title.toLowerCase()} screens`}</span>
+            <Icon name={open ? "plus" : "arrow"} size={17} />
+          </button>
+          <h3 className="pr-12 text-[1.25rem] font-semibold leading-tight tracking-[-0.015em] sm:text-[1.35rem]">{app.title}</h3>
+          <p className="mt-1 pr-12 text-[0.9rem] text-muted">{app.who}</p>
           <ul className="mt-4 grid gap-2 border-t border-line-soft pt-4">
             {app.promises.map((p) => (
               <li key={p} className="flex items-start gap-2.5 text-[0.92rem] leading-snug">
