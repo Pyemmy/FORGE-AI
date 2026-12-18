@@ -17,7 +17,7 @@ export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   const base = useId();
   return (
-    <section id="questions" aria-labelledby="faq-title" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 pt-28 sm:px-8 sm:pt-40">
+    <section id="questions" aria-labelledby="faq-title" className="mx-auto max-w-[1200px] scroll-mt-24 px-5 pt-20 sm:px-8 sm:pt-36">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <Label>Questions</Label>

@@ -26,18 +26,17 @@ export function Trust() {
 
   const r = REASONS[i] ?? REASONS[0]!;
   return (
-    <section ref={ref} aria-labelledby="trust-title" className="mx-auto max-w-[1200px] px-5 pt-28 sm:px-8 sm:pt-40">
+    <section ref={ref} aria-labelledby="trust-title" className="mx-auto max-w-[1200px] px-5 pt-20 sm:px-8 sm:pt-36">
       <div
         onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
         onPointerLeave={() => setHold(false)}
-        className="grid-fine relative overflow-hidden rounded-[32px] bg-ink px-6 py-16 text-center text-white sm:rounded-[40px] sm:px-12 sm:py-24"
+        className="grid-fine relative overflow-hidden rounded-[32px] bg-ink px-6 py-12 text-center text-white sm:rounded-[40px] sm:px-12 sm:py-20"
       >
         <Label light className="justify-center">
           <span id="trust-title">Why clients trust it</span>
         </Label>
 
         <div className="relative mx-auto mt-8 min-h-[9.5rem] max-w-[44rem] sm:min-h-[10rem]">
-          <span aria-hidden className="absolute -left-1 -top-6 text-[4rem] leading-none text-white/15 sm:-left-8">“</span>
           <div key={r.key} aria-live="polite" className="rise-in">
             <p className="headline text-[1.75rem] leading-[1.15] sm:text-[2.4rem]">{r.line}</p>
             <p className="mt-4 text-[0.98rem] text-white/60">{r.sub}</p>

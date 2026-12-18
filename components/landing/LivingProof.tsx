@@ -51,7 +51,7 @@ export function LivingProof() {
   const fr = reduced ? LAST : (FRAMES[f] ?? LAST);
 
   return (
-    <section ref={ref} id="living-proof" aria-labelledby="living-title" className="mx-auto max-w-[1200px] px-5 pt-28 sm:px-8 sm:pt-40">
+    <section ref={ref} id="living-proof" aria-labelledby="living-title" className="mx-auto max-w-[1200px] px-5 pt-20 sm:px-8 sm:pt-36">
       <SectionHead
         id="living-title"
         label="Living Proof"
@@ -65,7 +65,7 @@ export function LivingProof() {
         text="Update the app, and the Passport asks for a new check."
       />
 
-      <div className="mt-12 grid gap-4 sm:mt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-5">
+      <div className="mt-10 grid gap-4 sm:mt-14 lg:grid-cols-[1.2fr_1fr] lg:gap-5">
         {/* the log */}
         <article className="overflow-hidden rounded-[28px] border border-line bg-white">
           <div className="relative grid h-[330px] place-items-center bg-paper-2 px-5 sm:h-[360px]">

@@ -44,7 +44,7 @@ export function Statement() {
   const step = useScrollStep(ref, "through", (p) => Math.round(Math.min(1, Math.max(0, (p - 0.18) / 0.4)) * STATEMENT.length));
   const lit = reduced ? STATEMENT.length : step;
   return (
-    <section id="problem" aria-label="The problem" className="px-5 pt-28 sm:px-8 sm:pt-44">
+    <section id="problem" aria-label="The problem" className="px-5 pt-20 sm:px-8 sm:pt-36">
       <p ref={ref} className="headline mx-auto max-w-[940px] text-center text-[2rem] leading-[1.14] sm:text-[2.8rem] lg:text-[3.4rem]">
         {STATEMENT.map((x, i) => {
           const tone = `transition-colors duration-300 ${i < lit ? "text-ink" : "text-[#c5c7c4]"}`;
@@ -79,7 +79,7 @@ export function Figures() {
     { n: "0", label: "changes made to your client\u2019s app. FORGE only looks" },
   ];
   return (
-    <section aria-label="In numbers" className="px-5 pt-20 sm:px-8 sm:pt-28">
+    <section aria-label="In numbers" className="px-5 pt-14 sm:px-8 sm:pt-20">
       <div ref={ref} className="mx-auto grid max-w-[1180px] divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
         {items.map((x) => (
           <p key={x.label} className="flex min-h-16 items-center gap-4 py-4 md:px-8 md:first:pl-0 md:last:pr-0">
