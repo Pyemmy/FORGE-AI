@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/marks";
 import { BrandMark } from "@/components/Brand";
 import { Avatar, Seal } from "@/components/landing/pieces";
 import { Face, IPhone, PassView, type PassRow, type PassStatus } from "@/components/landing/device";
+import { encodeShared, type SharedRowState } from "@/lib/demo/share";
 import { fingerprintOf } from "@/lib/demo/world";
 import type { LiveStatus, Proof, Result, Rule, Run, TableInfo, TestAccount } from "@/lib/types";
 
@@ -642,7 +643,7 @@ export function PassportScreen({
       </div>
 
       <div className="grid min-w-0 grid-cols-1 gap-4">
-        <ShareCard proof={proof} status={checking ? null : live.status} />
+        <ShareCard proof={proof} status={checking ? null : live.status} rows={rows} />
 
         <div className="rounded-[24px] border border-line-soft p-6 sm:p-7">
           <p className="text-sm font-medium">It checks itself</p>
@@ -667,17 +668,42 @@ export function PassportScreen({
   );
 }
 
-/** The link the freelancer sends: a rich preview, the address, and a copy button. */
-function ShareCard({ proof, status }: { proof: Proof; status: LiveStatus["status"] | null }) {
+/**
+ * The link the freelancer sends: a rich preview, the address, and copy and open buttons.
+ * The demo runs in this browser, so the link carries the Passport itself (lib/demo/share): it
+ * opens on any phone and shows the status as it was when the link was made.
+ */
+function ShareCard({ proof, status, rows }: { proof: Proof; status: LiveStatus["status"] | null; rows: PassRow[] }) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
+  // The time the shown link speaks for: reset whenever the status it carries changes.
+  const [shownAt, setShownAt] = useState(() => Date.now());
   useEffect(() => setOrigin(window.location.origin), []);
-  const link = `${origin}/p/${proof.slug}`;
+  useEffect(() => setShownAt(Date.now()), [status]);
+  const build = (at: number): string | null => {
+    if (!status || status === "unreachable") return null;
+    const code = encodeShared({
+      fingerprint: proof.release_fingerprint,
+      status,
+      rows: rows.filter((r): r is { text: string; state: SharedRowState } => r.state === "held" || r.state === "broke" || r.state === "untested"),
+      testedAt: proof.created_at,
+      sentAt: at,
+    });
+    return code ? `${origin}/demo/p/${code}` : null;
+  };
+  const link = build(shownAt);
+  const shown = (link ?? `${origin}/demo/p/…`).replace(/^https?:\/\//, "");
   const word = status ? PANEL[status].word : "Checking";
   const copy = async () => {
-    await navigator.clipboard?.writeText(link).catch(() => undefined);
+    const fresh = build(Date.now());
+    if (!fresh) return;
+    await navigator.clipboard?.writeText(fresh).catch(() => undefined);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+  const open = () => {
+    const fresh = build(Date.now());
+    if (fresh) window.open(fresh, "_blank", "noopener");
   };
   return (
     <section aria-label="Send the Passport" className="rounded-[24px] border border-line-soft p-5 sm:p-6">
@@ -702,19 +728,26 @@ function ShareCard({ proof, status }: { proof: Proof; status: LiveStatus["status
           </div>
           <div className="px-4 py-3">
             <p className="text-sm font-medium">Built by {proof.freelancer_name || "Ade Studio"}. Status: {word}.</p>
-            <p className="mt-0.5 truncate text-xs text-muted">{link.replace(/^https?:\/\//, "")}</p>
+            <p className="mt-0.5 truncate text-xs text-muted">{shown}</p>
           </div>
         </div>
       </div>
 
       <div className="mt-4 flex items-center gap-2 rounded-full border border-line-soft bg-white p-1.5 pl-4">
         <Icon name="link" size={16} className="shrink-0 text-accent" />
-        <span className="min-w-0 flex-1 truncate text-[0.9rem]">{link.replace(/^https?:\/\//, "")}</span>
-        <button type="button" onClick={() => void copy()} className="pill-btn pill-ink min-h-10 shrink-0 px-4">
+        <span className="min-w-0 flex-1 truncate text-[0.9rem]">{shown}</span>
+        <button type="button" onClick={open} disabled={!link} aria-label="Open the Passport link in a new tab" className="pill-btn min-h-10 shrink-0 border border-line-soft bg-white px-3 text-ink hover:bg-paper disabled:opacity-50">
+          <Icon name="external" size={15} /> <span className="hidden sm:inline">Open</span>
+        </button>
+        <button type="button" onClick={() => void copy()} disabled={!link} className="pill-btn pill-ink min-h-10 shrink-0 px-4 disabled:opacity-50">
           <Icon name={copied ? "check" : "copy"} size={15} /> {copied ? "Copied" : "Copy link"}
         </button>
       </div>
-      <p className="mt-2.5 text-xs leading-relaxed text-muted">A sample link. In this demo, the Passport lives on this screen.</p>
+      <p className="mt-2.5 text-xs leading-relaxed text-muted">
+        {link
+          ? "Opens on any phone. It shows the status from the moment you copy or open it."
+          : "The link is ready once the check finishes."}
+      </p>
     </section>
   );
 }
