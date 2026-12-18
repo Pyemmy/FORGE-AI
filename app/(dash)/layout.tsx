@@ -10,9 +10,9 @@ export default function DashLayout({ children }: { children: React.ReactNode }) 
       </a>
       <header className="border-b border-line-soft bg-paper/95">
         <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-4 sm:px-8">
-          <Brand href="/" />
+          <Brand href="/projects" />
           <nav aria-label="Main" className="flex items-center gap-2">
-            <NavLink href="/">Client apps</NavLink>
+            <NavLink href="/projects">Client apps</NavLink>
           </nav>
           <div className="ml-auto">
             <LockButton />

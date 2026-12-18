@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The main address opens the landing page. The freelancer dashboard lives at
+  // /projects behind the team passcode.
+  async redirects() {
+    return [{ source: "/", destination: "/demo", permanent: false }];
+  },
   async headers() {
     return [
       {

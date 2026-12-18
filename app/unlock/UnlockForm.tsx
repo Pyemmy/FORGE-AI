@@ -10,7 +10,7 @@ export function UnlockForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const next = params.get("next");
-  const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/projects";
 
   return (
     <form

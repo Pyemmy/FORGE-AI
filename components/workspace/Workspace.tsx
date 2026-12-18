@@ -84,7 +84,7 @@ export function Workspace({
 
   return (
     <div>
-      <Link href={href("/")} className="link text-sm text-muted">Client apps</Link>
+      <Link href={href("/projects")} className="link text-sm text-muted">Client apps</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl">{project.client_name}</h1>
       </div>

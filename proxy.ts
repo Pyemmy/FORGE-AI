@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, isValidSession } from "./lib/session";
 
-// Everything except the public Passport and the unlock screen sits behind the passcode.
+// The dashboard (/projects) and its API sit behind the passcode. The landing page,
+// the guided demo, Passports and the unlock screen are public. "/" redirects to
+// /demo in next.config.ts before this runs.
 export async function proxy(req: NextRequest) {
   if (await isValidSession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
   const { pathname, search } = req.nextUrl;
