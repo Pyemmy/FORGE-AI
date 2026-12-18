@@ -188,7 +188,7 @@ export function Process() {
             </>
           }
           text="Four steps. You stay in charge."
-          link={<Go href="/demo/tour">Try it yourself</Go>}
+          link={<Go href="/tour">Try it yourself</Go>}
         />
 
         <div className="relative mt-14 h-[1040px] md:mt-6 md:h-[1120px]">
@@ -400,7 +400,7 @@ export function PassportHang() {
             ))}
           </ul>
           <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
-            <Cta href="/demo/tour">Make one in the demo</Cta>
+            <Cta href="/tour">Make one in the demo</Cta>
             <Go href="#living-proof" className="text-rust">
               How it stays honest
             </Go>

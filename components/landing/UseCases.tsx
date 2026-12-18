@@ -194,7 +194,7 @@ export function UseCases() {
           </>
         }
         text="Apps you might build in Lovable or Bolt. Each one promises who can see what. FORGE checks those promises."
-        link={<Go href="/demo/tour">Try the edtech one</Go>}
+        link={<Go href="/tour">Try the edtech one</Go>}
       />
       <ul className="mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 sm:gap-5">
         {APPS.map((app) => (

@@ -322,7 +322,7 @@ export function Hero() {
           Check that your client&apos;s app keeps its promises. Send proof they can open on their phone.
         </p>
         <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
-          <Cta href="/demo/tour">Start the guided demo</Cta>
+          <Cta href="/tour">Start the guided demo</Cta>
           <Go href="#how">How it works</Go>
         </div>
       </div>
