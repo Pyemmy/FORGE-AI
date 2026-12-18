@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 export function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   const path = usePathname();
-  const active = href === "/" ? path === "/" || path.startsWith("/projects") : path.startsWith(href);
+  const active = path.startsWith(href);
   return (
     <Link
       href={href}
