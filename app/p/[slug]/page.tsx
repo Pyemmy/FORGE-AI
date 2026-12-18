@@ -5,6 +5,7 @@ import { getAccounts, getProject, getProofBySlug, getResults, getRules, getRun }
 import { proofStatus } from "@/lib/status";
 import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 import { PassportView } from "@/components/PassportView";
+import { BrandMark } from "@/components/Brand";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +21,31 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
   };
 }
 
+/** Shown when FORGE can't read its own records: a calm page, not a blank error. */
+function Unavailable({ slug }: { slug: string }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[640px] flex-col justify-center px-6 py-16">
+      <BrandMark size={28} className="text-accent" />
+      <h1 className="mt-8 text-3xl">This Passport can&rsquo;t be opened right now.</h1>
+      <p className="mt-4 text-lg text-muted">
+        FORGE couldn&rsquo;t reach its records just now. Nothing about the app was checked or changed. Try again in a few minutes, or ask the person who sent you the link.
+      </p>
+      <p className="mt-8">
+        <a href={`/p/${slug}`} className="link">Try again</a>
+      </p>
+    </main>
+  );
+}
+
 export default async function PassportPage({ params }: PageProps<"/p/[slug]">) {
   const { slug } = await params;
   if (!/^[a-z0-9]{6,32}$/.test(slug)) notFound();
-  const proof = await getProofBySlug(slug);
+  let proof: Awaited<ReturnType<typeof getProofBySlug>>;
+  try {
+    proof = await getProofBySlug(slug);
+  } catch {
+    return <Unavailable slug={slug} />;
+  }
   if (!proof) notFound();
 
   const project = await getProject(proof.project_id);

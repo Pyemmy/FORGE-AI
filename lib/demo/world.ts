@@ -95,6 +95,9 @@ const DRAFTS: Omit<Rule, "id" | "project_id" | "approved" | "position">[] = [
   { plain_text: "Nobody can read profiles without signing in", kind: "no_anonymous_read", table_name: "profiles", owner_column: "", actor_label: "", other_label: "", allowed_roles: [], assumption: "" },
 ];
 
+/** The promises the demo can draft, in order. A shared demo Passport names them by position. */
+export const DEMO_RULE_TEXTS: readonly string[] = DRAFTS.map((d) => d.plain_text);
+
 function explain(rule: Rule): { impact: string; fix_prompt: string } {
   if (rule.table_name === "tutor_notes") {
     return {
