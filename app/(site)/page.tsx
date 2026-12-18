@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { openGraph } from "@/lib/seo";
 import { Nav, StickyCta } from "@/components/landing/Nav";
 import { Hero } from "@/components/landing/Hero";
 import { RuleTicker, Statement, Figures } from "@/components/landing/Problem";
@@ -10,10 +11,14 @@ import { Faq } from "@/components/landing/Faq";
 import { Closing, Footer } from "@/components/landing/Closing";
 import { Intro } from "@/components/landing/ui";
 
+const TITLE = "FORGE AI: proof that the app you built keeps your client's rules";
+const DESCRIPTION =
+  "FORGE AI checks that the app you built for a client keeps their rules, explains anything that breaks, and gives them a Proof Passport they can open on their phone.";
+
 export const metadata: Metadata = {
-  title: { absolute: "FORGE AI: proof that the app you built keeps your client's rules" },
-  description:
-    "FORGE AI checks that the app you built for a client keeps their rules, explains anything that breaks, and gives them a Proof Passport they can open on their phone.",
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  openGraph: openGraph({ title: TITLE, description: DESCRIPTION, path: "/" }),
 };
 
 export default function LandingPage() {
