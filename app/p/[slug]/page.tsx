@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { getAccounts, getProject, getProofBySlug, getResults, getRules, getRun } from "@/lib/data";
+import { getAccounts, getProject, getProofBySlug, getResults, getRulesIncludingArchived, getRun } from "@/lib/data";
+import { rulesForRun } from "@/lib/snapshots";
 import { proofStatus } from "@/lib/status";
 import { SESSION_COOKIE, isValidSession } from "@/lib/session";
 import { PassportView } from "@/components/PassportView";
@@ -27,18 +28,18 @@ export default async function PassportPage({ params }: PageProps<"/p/[slug]">) {
   if (!proof) notFound();
 
   const project = await getProject(proof.project_id);
-  const [run, results, rules, live, accounts, session] = await Promise.all([
+  const [run, results, allRules, live, accounts, session] = await Promise.all([
     getRun(proof.run_id),
     getResults(proof.run_id),
-    getRules(proof.project_id),
+    getRulesIncludingArchived(proof.project_id),
     proofStatus(proof, project),
     getAccounts(proof.project_id),
     cookies().then((c) => isValidSession(c.get(SESSION_COOKIE)?.value)),
   ]);
-  const brokenRuleIds =
-    live.status === "broken" && live.brokenRun
-      ? (await getResults(live.brokenRun.id)).filter((r) => r.outcome === "fail").map((r) => r.rule_id)
-      : [];
+  const brokenResults = live.status === "broken" && live.brokenRun ? await getResults(live.brokenRun.id) : [];
+  const brokenRuleIds = brokenResults.filter((r) => r.outcome === "fail").map((r) => r.rule_id);
+  // The proof run first: its wording is what this Passport was issued with.
+  const rules = rulesForRun(allRules, [...results, ...brokenResults]);
 
   return (
     <PassportView

@@ -24,7 +24,7 @@ export async function createRun(projectId: string, opts: { autoProof: boolean })
   if (!project.target_supabase_url || !project.target_public_key) {
     throw new RunError("Run Discover first: FORGE needs the app's Supabase address and public key.");
   }
-  const { count } = await db().from("rules").select("id", { count: "exact", head: true }).eq("project_id", projectId).eq("approved", true);
+  const { count } = await db().from("rules").select("id", { count: "exact", head: true }).eq("project_id", projectId).eq("approved", true).is("archived_at", null);
   if (!count) throw new RunError("Approve at least one rule before running the checks.");
 
   forgetDiscovery(project.app_url);
@@ -54,7 +54,7 @@ export async function executeRun(runId: string): Promise<void> {
   try {
     const project = must(await db().from("projects").select("*").eq("id", run.project_id).single<Project>(), "Project");
     const rules = must(
-      await db().from("rules").select("*").eq("project_id", project.id).eq("approved", true).order("position").returns<Rule[]>(),
+      await db().from("rules").select("*").eq("project_id", project.id).eq("approved", true).is("archived_at", null).order("position").order("id").returns<Rule[]>(),
       "Rules",
     );
     const accountRows = must(
@@ -85,6 +85,7 @@ export async function executeRun(runId: string): Promise<void> {
           .insert({
             run_id: run.id,
             rule_id: rule.id,
+            rule_snapshot: rule,
             outcome: r.outcome,
             evidence: r.evidence,
             explain_status: r.outcome === "fail" ? "pending" : "none",

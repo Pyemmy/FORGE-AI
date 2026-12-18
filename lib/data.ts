@@ -17,8 +17,37 @@ export async function getAccounts(projectId: string): Promise<TestAccount[]> {
   );
 }
 
+/** The workspace's rules. Archived ones never show here. */
 export async function getRules(projectId: string): Promise<Rule[]> {
+  return must(
+    await db().from("rules").select("*").eq("project_id", projectId).is("archived_at", null).order("position").order("created_at").returns<Rule[]>(),
+    "Rules",
+  );
+}
+
+/** For run and Passport pages, which pair these with the results' snapshots (lib/snapshots.ts). */
+export async function getRulesIncludingArchived(projectId: string): Promise<Rule[]> {
   return must(await db().from("rules").select("*").eq("project_id", projectId).order("position").order("created_at").returns<Rule[]>(), "Rules");
+}
+
+/** Deletes rules that were never tested; archives the rest, so old runs and Passports keep their rows. */
+export async function removeRules(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const tested = must(await db().from("results").select("rule_id").in("rule_id", ids).returns<{ rule_id: string }[]>(), "Results");
+  const testedIds = new Set(tested.map((r) => r.rule_id));
+  const toArchive = ids.filter((id) => testedIds.has(id));
+  const toDelete = ids.filter((id) => !testedIds.has(id));
+
+  if (toDelete.length) {
+    const { error } = await db().from("rules").delete().in("id", toDelete);
+    // 23503: a run saved a result for one of them in the meantime.
+    if (error?.code === "23503") toArchive.push(...toDelete);
+    else if (error) throw new Error(`Delete rules: ${error.message}`);
+  }
+  if (toArchive.length) {
+    const { error } = await db().from("rules").update({ archived_at: new Date().toISOString(), approved: false }).in("id", toArchive);
+    if (error) throw new Error(`Archive rules: ${error.message}`);
+  }
 }
 
 export async function getRuns(projectId: string, limit = 10): Promise<Run[]> {
