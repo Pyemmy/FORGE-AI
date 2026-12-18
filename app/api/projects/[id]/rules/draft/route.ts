@@ -1,6 +1,6 @@
 import { db, must } from "@/lib/db";
 import { fail, handle, ok, uuid } from "@/lib/http";
-import { getAccounts, getProject, getRules } from "@/lib/data";
+import { getAccounts, getProject, getRules, removeRules } from "@/lib/data";
 import { draftRules } from "@/lib/ai/draftRules";
 import { validateDrafts } from "@/lib/validateRules";
 import type { Rule } from "@/lib/types";
@@ -21,7 +21,7 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/projects/[id]/
     const { rules, dropped } = validateDrafts(drafts, project.tables, accounts);
 
     const existing = await getRules(id);
-    await db().from("rules").delete().eq("project_id", id).eq("approved", false);
+    await removeRules(existing.filter((r) => !r.approved).map((r) => r.id));
     const start = existing.filter((r) => r.approved).length;
     const approvedTexts = new Set(existing.filter((r) => r.approved).map((r) => r.plain_text.toLowerCase()));
     const fresh = rules.filter((r) => !approvedTexts.has(r.plain_text.toLowerCase()));

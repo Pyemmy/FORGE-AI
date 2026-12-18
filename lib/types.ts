@@ -54,6 +54,8 @@ export interface Rule {
   assumption: string;
   approved: boolean;
   position: number;
+  /** Set when a tested rule is deleted: hidden from the workspace, kept for old runs. */
+  archived_at?: string | null;
 }
 
 export interface Evidence {
@@ -80,6 +82,8 @@ export interface Result {
   fix_prompt: string;
   explain_status: "none" | "pending" | "done" | "failed";
   created_at: string;
+  /** The rule exactly as this run tested it. */
+  rule_snapshot?: Rule | null;
 }
 
 export interface Run {

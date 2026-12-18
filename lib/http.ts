@@ -31,12 +31,14 @@ export async function body<T extends z.ZodType>(req: Request, schema: T): Promis
 
 export class BadInput extends Error {}
 export class NotFound extends Error {}
+export class Conflict extends Error {}
 
 /** Known errors become readable messages; anything else is a 500 without internals. */
 export function handle(fn: () => Promise<Response>): Promise<Response> {
   return fn().catch((e: unknown) => {
     if (e instanceof BadInput) return fail(e.message, 400);
     if (e instanceof NotFound) return fail(e.message, 404);
+    if (e instanceof Conflict) return fail(e.message, 409);
     if (e instanceof DiscoverError || e instanceof RunError || e instanceof ProofError) return fail(e.message, 422);
     if (e instanceof AiError) return fail(e.message, 502);
     console.error("[forge] unhandled", e instanceof Error ? e.message : e);

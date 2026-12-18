@@ -1,6 +1,14 @@
 // Living Proof decisions with no I/O, shared by the server and the /demo preview.
 import type { LiveStatus, Proof, Result, Run } from "./types";
 
+/** Longer than any run can take: the route that runs the checks is stopped after 60 s. */
+export const STALE_RUN_MS = 3 * 60_000;
+
+/** A run still marked "running" after this long was killed before it could finish. */
+export function isStale(run: Pick<Run, "status" | "started_at">, now: number): boolean {
+  return run.status === "running" && now - new Date(run.started_at).getTime() > STALE_RUN_MS;
+}
+
 /** A proof comes only from a finished run with 0 fail, 0 error and no leaked secrets (CLAUDE.md §7). */
 export function whyNoProof(run: Run, results: Pick<Result, "outcome">[]): string | null {
   if (run.status === "running") return "The run is still going.";

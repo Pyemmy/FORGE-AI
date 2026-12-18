@@ -46,6 +46,18 @@ function rowsWord(n: number): string {
   return n === 1 ? "1 row" : `${n} rows`;
 }
 
+/** The outcome of a rule the run had no time left to check: an error, never a pass. */
+export function outOfTime(rule: Rule, release: string): RuleOutcome {
+  return {
+    outcome: "error",
+    evidence: {
+      actor: rule.actor_label || STRANGER, request: "", expected: "", observed: "not run", columns: [], sample: null,
+      release, at: new Date().toISOString(), ms: 0,
+      message: "FORGE ran out of time before this check. Run again.",
+    },
+  };
+}
+
 export async function runRule(
   rule: Rule,
   accounts: AccountState[],
