@@ -3,7 +3,7 @@ import { SESSION_COOKIE, isValidSession } from "./lib/session";
 
 // The dashboard (/projects) and its API sit behind the passcode. The landing page
 // (/), the guided demo (/tour), sample Passports (/demo/p/…), real Passports
-// (/p/…) and the unlock screen are public.
+// (/p/…), link-preview images (/og/…) and the unlock screen are public.
 export async function proxy(req: NextRequest) {
   if (await isValidSession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
   const { pathname, search } = req.nextUrl;
@@ -17,5 +17,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!$|p/|demo/|tour$|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
+  matcher: ["/((?!$|p/|demo/|tour$|og/|unlock|api/unlock|_next/|favicon|icon|apple-icon|opengraph-image|robots.txt).*)"],
 };

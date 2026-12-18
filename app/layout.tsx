@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Martian_Mono, Mona_Sans } from "next/font/google";
+import { SITE_URL, openGraph } from "@/lib/seo";
 import "./globals.css";
 
 // Mona Sans: a variable sans with a width axis, built for engineered product type. It
@@ -10,10 +11,15 @@ const martian = Martian_Mono({ subsets: ["latin"], variable: "--font-martian", d
 // Caveat: a handwriting face, used sparingly for the notes a person would scribble beside the work.
 const hand = Caveat({ subsets: ["latin"], variable: "--font-hand", display: "swap", weight: ["600", "700"], preload: false });
 
+const DESCRIPTION = "AI builds it. FORGE proves it. Proof that an AI-built client app keeps the client's rules, tied to the release it tested.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "FORGE AI", template: "%s | FORGE AI" },
-  description: "AI builds it. FORGE proves it. Proof that an AI-built client app keeps the client's rules, tied to the release it tested.",
+  description: DESCRIPTION,
   applicationName: "FORGE AI",
+  openGraph: openGraph({ title: "FORGE AI", description: DESCRIPTION, path: "/" }),
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
