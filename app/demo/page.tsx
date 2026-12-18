@@ -7,7 +7,7 @@ import { PassportHang, Process } from "@/components/landing/Process";
 import { Trust } from "@/components/landing/Showcase";
 import { LivingProof } from "@/components/landing/LivingProof";
 import { Faq } from "@/components/landing/Faq";
-import { Closing } from "@/components/landing/Closing";
+import { Closing, Footer } from "@/components/landing/Closing";
 import { Intro } from "@/components/landing/ui";
 
 export const metadata: Metadata = {
@@ -18,25 +18,29 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="relative min-h-dvh bg-paper">
+    <div className="relative min-h-dvh bg-ink">
       <Intro />
       <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-sheet focus:px-4 focus:py-2">
         Skip to content
       </a>
       <Nav />
-      <main id="top">
-        <Hero />
-        <RuleTicker />
-        <UseCases />
-        <Statement />
-        <Figures />
-        <Process />
-        <PassportHang />
-        <Trust />
-        <LivingProof />
-        <Faq />
-      </main>
-      <Closing />
+      {/* The page is a light sheet with round bottom corners. On wide screens it lifts away to show the footer pinned underneath. */}
+      <div id="sheet" className="relative z-10 rounded-b-[28px] bg-paper sm:rounded-b-[44px]">
+        <main id="top">
+          <Hero />
+          <RuleTicker />
+          <UseCases />
+          <Statement />
+          <Figures />
+          <Process />
+          <PassportHang />
+          <Trust />
+          <LivingProof />
+          <Faq />
+        </main>
+        <Closing />
+      </div>
+      <Footer />
       <StickyCta />
     </div>
   );
