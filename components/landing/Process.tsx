@@ -171,7 +171,7 @@ export function Process() {
   };
 
   return (
-    <section id="how" aria-labelledby="how-title" className="grid-fine relative mt-28 overflow-hidden bg-ember text-white sm:mt-40">
+    <section id="how" aria-labelledby="how-title" className="grid-fine relative mt-20 overflow-hidden bg-ember text-white sm:mt-36">
       <div className="mx-auto max-w-[1200px] px-5 pt-24 sm:px-8 sm:pt-32">
         <SectionHead
           light
@@ -366,7 +366,7 @@ function Badge() {
 
 export function PassportHang() {
   return (
-    <section id="passport" aria-labelledby="passport-title" className="relative mx-auto max-w-[1200px] px-5 pb-8 sm:px-8">
+    <section id="passport" aria-labelledby="passport-title" className="relative mx-auto max-w-[1200px] px-5 sm:px-8">
       {/* the cord carries on from How it works down to the clip */}
       <div className="relative h-[110px] md:h-[150px]">
         <Cord wide={HANG_WIDE} phone={HANG_PHONE} />
